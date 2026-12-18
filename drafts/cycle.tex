@@ -1,0 +1,414 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\pr}{\mathbb P}
+\setlength{\emergencystretch}{2em}
+\title{The cost of using one preparation consistently\\
+\large Superlinear unrestricted circuit bounds from closed sequences of uses}
+\author{Jason Gray mathematics programme}
+\date{15 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Every proper subset of the tests below admits linear-size
+Boolean circuits with suitable preparations. Any one set of
+preparations serving them all requires superlinear total size.
+Each preparation can be an arbitrary permutation of its entire
+logical space, including all simultaneous instances. Even the
+simplest example has one state, two choices and one bit of
+output. We also prove a bound around arbitrary cycles using
+only comparisons of states. The obstruction survives arbitrary
+changes of the state names. The tool is exact tensor contraction
+over a fixed finite field, using OpenAI's list distinctness
+theorem. The proof charges a shared producer through its actual
+wires, without expanding its fan-out into a formula.
+\end{abstract}
+
+\section{A measure of total cost}
+Work over $\F_3$ for tensor contractions and over $\F_2$ for
+data. Write $v(F)$ for the minimum volume of a network of
+tables with at most three binary legs each realizing $F$.
+Hold exterior bits fixed, sum over all other wire values and
+multiply the local entries within each summand. Volume counts
+vertices and wires including exterior wires. Networks need
+not be acyclic. Results below require no identification of a
+network for an encoding. We use a network only for the
+\emph{paid} uses.
+
+A Boolean DAG with $s$ gates of fan-in at most two and $b$
+external inputs and outputs realizes the indicator of its graph
+at volume $O(s+b)$. At each gate impose its truth table.
+Supply copies by binary trees of equality tensors. The total
+number of consumers is at most $2s$ plus the output count,
+so the volume bound counts each gate once irrespective of
+reuse. The internal assignment is unique. For a predicate pin
+the output to one. Fan-out, shared subcircuits, nonstandard
+truth tables, specializations and constant gates all obey this
+conversion. An affine map below is called cheap only when
+its actual implementation is small.
+
+For $n=2^h$ and $t$ lists let $m=tnh$. A tagged test per
+list takes an array $j$ of $n$ addresses of $h$ bits and
+two arrays $u,x$ of $n$ words each of length $h$. It requires
+the addresses to be a permutation and $u_i=x_{j_i}$ at every
+position. Take the conjunction across lists. By
+\href{interaction.pdf}{The cost of an interaction after arbitrary
+masking}, Theorem 1.1, its volume is
+$\Omega(m h^\sigma)$ for fixed $\sigma>0$, large $h$ and
+$1\le t\le 2^{h^{1+\delta}}$ with a fixed $\delta>0$.
+For $t\le n$ the only lower-bound input needed is OpenAI,
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf}{The matrix multiplication exponent is nine fourths},
+Theorem 2.2. Indeed guess the addresses giving the stable
+sorted order of $n$ words of $2h$ bits, apply the tagged
+test twice on the two halves, and check adjacent strict
+increase. There is exactly one successful guess on a distinct
+list and none otherwise. This costs $O(m)$ extra. No
+assertion of priority for the immediate Boolean consequence
+of Theorem 2.2 is intended. Braulov et al.,
+\href{https://arxiv.org/abs/2612.22834}{Explicit lower bounds
+on multiplicative complexity}, p.~1, also explicitly note it.
+
+\begin{lemma}\label{gather}
+On $3m$ bits let
+\[
+        G(j,x,y)=(j,x,y+L_j x),\qquad
+                    (L_j x)_i=x_{j_i}
+\]
+within each list, even at repeated addresses. Then $G$ is
+an involution, and the volume of its graph is
+$\Omega(mh^\sigma)$. Yet any one specified output word is
+computable by an $O(nh)$-gate Boolean circuit.
+\end{lemma}
+\begin{proof}
+For a single word scan its list comparing the address to
+each index and select the matching word. For the volume
+bound, one use at $y=0$ gives a test of $u=L_jx$.
+In another use, sum over a guessed table $z$ while requiring
+$L_j z$ to be the list of indices in order, within every
+list. This has exactly one solution if the tags are
+permutations, and no solution otherwise. Copies, pins and
+sums cost $O(m)$. We have realized the tagged test.
+\end{proof}
+
+\section{Eliminating an arbitrary common preparation}
+Consider any finite state set $\mathcal X$ and possible
+questions $a$. A use is specified by a table $U(x,a)$.
+Suppose the state has been renamed by a permutation $P$.
+If the only circuit available computes $C(Px,a)=U(x,a)$,
+then for any fixed number of uses the tensor
+\[
+           \sum_j\prod_{\nu=1}^r C(j,a_\nu)
+             =\sum_x\prod_{\nu=1}^r U(x,a_\nu)
+\]
+is independent of the preparation. Arbitrary weights applied
+at the outputs are permitted. Copy tensors enforce literally
+the same $j$ across all uses. In particular a single circuit
+serving all the uses gives a realization of the right side
+at linear overhead for fixed $r$. This assertion has content
+only if the resulting tensor has a genuine volume lower
+bound. Rank across a single bipartition would give at most
+a linear lower bound by this argument.
+
+\begin{theorem}\label{two}
+For $b=3m$ take a state $z\in\F_2^b$ and a question $(e,a)$
+with $e\in\{0,1\}$ and $a\in\F_2^b$. Require the one-bit answer
+\[
+                     [a=G^e z].
+\]
+Any circuit serving both types of question from an arbitrary
+$b$-bit preparation and the question needs $\Omega(mh^\sigma)$
+gates. Either type alone has a linear-size solution with the
+same record length and itself forces that length. This is true
+even if the $t$ lists are encoded jointly with no computability
+condition on the preparation.
+\end{theorem}
+\begin{proof}
+At either type, distinct states have disjoint sets of
+permitted exact records. Hence every record is used exactly
+once, also allowing stochastic encoders. Either $z$ or $Gz$
+is an optimal record for its own type. Multiply the two
+answer tables on the same record, using questions $(0,a)$
+and $(1,b')$, and sum out that record. The result is
+$[b'=Ga]$. Apply Lemma~\ref{gather} and subtract linear
+overhead. If a single circuit is shared, two copies suffice.
+There is no assumption that a circuit for either use outputs
+the vector, even implicitly on a group of wires.
+\end{proof}
+
+For the equality tests a constant answer fails rarely on
+uniform questions. Here is a balanced version. Replace the
+answer by $a\cdot G^e z$ over $\F_2$. Again either type alone
+forces the full state count and costs only linear size with
+its own record. At a nonzero target half the masks give either
+answer. Apply the sign map $u\mapsto(-1)^u$ in $\F_3$.
+The same two-use sum, followed by a Walsh transform on the
+two question registers, gives $2^{2b}[b'=Ga]$. Each Walsh
+transform here is on the \emph{indices of a tensor}: apply a
+two-by-two table to each bit leg, at volume linear in the
+number of bits. There is no claim of a linear arithmetic
+circuit for transforming an explicitly listed array of
+$2^b$ scalars.
+
+\paragraph{A single joint answer.}
+There is no need to charge two separate circuits. If the
+only demand is to compute
+$a\cdot z+b'\cdot Gz$ for arbitrary $a,b'$, one sign table
+and one sum over the record suffice. Even an arbitrary sign
+depending just on the record is harmless. Walsh inversion
+then recovers the signed graph, and taking the entrywise
+square removes the sign at the price of two copies. This
+works also with signs specified separately for the two
+question types in the preceding experiment. In that case
+the mask zero still determines each sign, so different states
+are still separated.
+
+\section{When no single interface names the data}
+The two-use construction does not need a distinguished
+identification of either endpoint of a comparison. Take a
+cycle with $r\ge2$ vertices (parallel edges for $r=2$), whose
+states are $2b$ bits $(z,u)$ each. At each vertex fix an
+independent arbitrary bijective renaming of these states.
+Along each directed edge the query checks if the next logical
+state equals the prescribed transform of the current one.
+Use the identity except at two different edges. At one use
+translation by the raw question $t'$, and at the other
+use the fixed permutation
+\[
+                 H(z,u)=(Bz,u+G(z)).
+\]
+Here $B$ acts on successive bit pairs by $(a,c)\mapsto(c,a+c)$,
+so both $B$ and $B+I$ have linear-size inverses. The length
+$b=3tnh$ is even. The circuit at each edge sees just the
+two renamed endpoint records and any question on that edge.
+
+\begin{theorem}\label{loop}
+For every choice of the renamings the sum $s$ of circuit sizes
+satisfies
+\[
+                    s+O(rb)=\Omega(bh^\sigma).
+\]
+For every proper subset of edges there are renamings making
+all its tests simultaneously linear size per edge. In particular
+at every fixed cycle length, an obstruction invisible on every
+proper subfamily forces superlinear cost. A single circuit
+accepting an edge index and the corresponding two records has
+the same superlinear lower bound at fixed length.
+\end{theorem}
+\begin{proof}
+Sum the product of the edge tests over one common state at each
+vertex. Every renaming cancels by reindexing. Starting just
+before $H$, the states are determined by their start, and
+closure is exactly
+\[
+               t'=((B+I)z,G(z)).
+\]
+There are $2^b$ choices for $u$ on success, and zero solutions
+otherwise. The constant is invertible in $\F_3$. Substitute
+$t'=((B+I)z_0,u_0)$ at linear cost and use Lemma~\ref{gather}.
+This uses only $O(s+rb)$ volume. A circuit accepting the index
+can be specialized and copied $r$ times. On any forest,
+if the translation edge remains, give its endpoints the
+identity naming and propagate out along fixed edges by
+absorbing their permutations into the names of successive
+vertices. Do the same starting at one vertex of each
+remaining component. All fixed edges become equality tests
+and the translation is cheap.
+\end{proof}
+
+The same contraction tests arbitrary networks of local
+relations. If a state variable occurs at many sites, equality
+wires cost its length times its number of occurrences. A local
+test used in several different contractions must be paid for
+at every occurrence unless those uses are implemented jointly.
+The next variant needs only one occurrence of a joint test.
+
+\paragraph{One gate budget across all edges.}
+Suppose a single circuit answers whether all edges hold,
+from all records at once. As stated, this permits computing
+the closed condition by a different algorithm. Still, summing
+the circuit over its record inputs gives exactly the tensor
+above, so the lower bound holds with its one joint gate count.
+More strongly, let the circuit test just a path, with the
+two endpoints using the same naming convention. Feed the
+same record at both ends before summing. No edge checks
+need appear anywhere inside the calculation. Without that
+common endpoint convention every such open path admits a
+linear-size implementation per edge by the forest argument.
+One can also require a selection bit per edge and ask for
+the conjunction of the selected tests. All proper
+subfamilies with the available menu fixed in advance have
+cheap presentations, and allowing the entire menu incurs
+the bound.
+
+\paragraph{Beyond a minimal record.}
+Suppose a valid-record predicate is available at each vertex
+and every logical value has the same nonzero number modulo
+three of valid names (the residue may differ across vertices).
+The relation need be correct only on valid names. Insert one
+validity test per vertex and sum as before. Each logical
+assignment receives the same invertible factor. Hence the
+bound charges the sum of the validity and use costs. This
+includes arbitrary balanced redundant representations on the
+full cube with no validator at all. In the two-use graph
+test, even a varying multiplicity prime to three suffices,
+by squaring the resulting weighted graph.
+Alternatively, signed weights summing to one per logical
+fiber suffice whenever their network volume is included.
+No correctness can be inferred for unused records without
+such an argument. For example, store $(z,Gz)$ with an
+unrestricted encoder and read either half. The two tests
+are then cheap, and exactly the missing validity test is
+expensive.
+
+\section{Small errors on an exponential family of questions}
+There is a quantitative exception to the need for exact
+answers. It uses the ability to test a linear observation
+in many ways. Consider the balanced two-type problem with
+a deterministic minimum-length record and a Boolean circuit
+of size $s$ which, at each logical state and type, is wrong
+on at most a fraction $\epsilon<1/16$ of all uniform masks.
+The bad sets can be entirely different at different records.
+
+\begin{theorem}
+For $0<\epsilon<1/16$, put $L=\log_2(1/(8\epsilon))$.
+Then
+\[
+            (s+b)(1+b/L)=\Omega(b h^\sigma).
+\]
+In particular the superlinear bound holds with a power saving
+in the exponent for $\epsilon\le 2^{-b/h^\tau}$ and any
+fixed $0<\tau<\sigma$.
+\end{theorem}
+\begin{proof}
+Distinct states have distinct records since their truth
+tables differ on half the masks at type zero. For a mask $a$,
+XOR the answers at $r$ and $r+a$ for a uniform shift $r$.
+This gives the exact answer except with probability at most
+$2\epsilon$. For $l$ independent shifts the probability that
+at least half fail is at most
+$2^l(2\epsilon)^{l/2}=2^{-lL/2}$. Choose an odd
+$l=O(1+b/L)$ with this quantity below $2^{-2b-1}$.
+The same fixed shifts now suffice simultaneously for all
+states, types and masks by a union bound. Computing a majority
+costs $O(l)$ gates by reducing triples of equal-weight bits
+to a sum bit and a carry until two rows remain, adding and
+comparing. This gives exact cost $O(l(s+b))$. Apply the
+balanced version of Theorem~\ref{two}.
+\end{proof}
+
+The error required here is very small. A fixed positive
+error fraction would cost an entire factor of order $b$
+in this conversion. Exact finite-field sums rely on
+cancellation and small error in input measure by itself
+does not bound a contracted entry.
+
+\section{A general test on an archive, and the Potts cycle}
+There is no need to design a difficult state update. Suppose
+an experiment permits $m=tnh$ yes/no observations on its
+state, and every binary pattern of answers occurs. These
+observations can themselves be as easy as reading a sign.
+Arrange the answers as $t$ lists of $n=2^h$ words of $h$ bits.
+Only after storage is complete, give $n$ addresses per list,
+allowing repetitions. The experimenter asks one of two
+questions:
+\begin{enumerate}
+\item Do the answers at the indicated addresses agree with
+a proposed list of words?
+\item What is their parity against a supplied mask?
+\end{enumerate}
+Each problem is studied separately. The experimenter can
+specify arbitrary proposals or masks. The preparation is free.
+
+\begin{theorem}\label{archive}
+Either problem by itself forces at least $m$ bits of storage.
+At that length every circuit answering it has
+$\Omega(mh^\sigma)$ gates, in the range of Section 1. In
+the parity problem the same bound holds after adding arbitrary
+terms depending on the addresses and the record alone or on
+the addresses and the mask alone, provided the record still
+encodes the full pattern.
+\end{theorem}
+\begin{proof}
+The identity order separates all patterns, so at minimum
+length the records are precisely the patterns in some order.
+For the first problem multiply the answers at identity with
+proposal $x$ and at $J$ with proposal $u$, and sum over the
+same record to obtain $[u=L_Jx]$. The extra use enforcing
+permutation in Lemma~\ref{gather} gives the bound.
+For parity first difference the answer in the mask against
+zero and in the record against a fixed name. This cancels
+both added terms and leaves
+$a\cdot L_J(x+x_0)$, where $x_0$ is the pattern of the fixed
+name. As the name varies, $x+x_0$ runs once through the whole
+cube. Convert to signs, use the same two orders, sum over the
+name and take the two Walsh transforms on the masks. This
+gives $2^{2m}[u=L_Jx]$ with the free indices $x,u$ of the
+transforms. All costs are linear besides a constant number
+of copies of the circuit. For an unmodified parity task the
+differences are optional.
+\end{proof}
+
+For any one fixed address list the ordinary questions have
+linear-size solutions at minimum storage, by hardwiring the
+requested order. Thus it is essential that the archive be
+ready for the order chosen later.
+
+\paragraph{The physical experiment.}
+Use the protocol of
+\href{https://github.com/Jason1649/Math/blob/33647c234/research/arithmetic-to-physics/continuation-selected-renormalization/Potts-chain.md}{Which bonds belong together?},
+Section 1, on a ring of $2m$ sites with two spin colours.
+Archive the alternating bonds from even to odd sites. A bond
+has Potts weights $e^K$ on equal colours and one otherwise.
+Its normalized transfer matrix has eigenvalues $1$ and
+$\lambda=(e^K-1)/(e^K+1)$. Take $\lambda=1/2$ or $3/4$ at
+each archived site, independently, and $1/2$ on all live
+bonds. Ask whether the equilibrium agreement probability
+between the two live neighbours of each archived site is
+above $21/32$.
+
+If $x$ and $y$ are the two path products of eigenvalues,
+the probability is
+\[
+                 \frac12\left(1+\frac{x+y}{1+xy}\right).
+\]
+Indeed both path matrices have diagonal entries $(1+x)/2$
+and $(1+y)/2$ respectively, and the normalizing trace of
+their product is $1+xy$. Here $x=1/4$ or $3/8$ on the short
+path and $y\le (3/4)^{2m-2}$ on the other. Since
+$0\le (x+y)/(1+xy)-x\le y$, for all sufficiently large $m$
+the two cases are separated from the threshold by at least
+$1/64$. Consequently the observations realize the full
+binary cube, even if each probability is supplied with
+arbitrary additive error strictly below $1/64$ before the
+threshold comparison. These are questions about probabilities,
+not about a finite sample of spins.
+
+The theorem therefore applies to a single bit checking a
+proposed table of late comparisons or asking their masked
+parity. Observing one specified pair needs just the archived
+bit in the natural naming. The extra cost comes entirely from
+organizing many requests in an unknown order. No difficulty
+of evaluating an individual thermal average or claim of a
+phase transition is involved.
+
+\section{What has been charged}
+The cost arises in a relationship which is visible after
+closing the allowed uses. The conclusion is stable under
+arbitrary common renaming, and the proof does not ask
+how many gates were devoted to any one copy of an intermediate
+object. That is why free preprocessing at minimum length and
+general Boolean reuse are compatible with a size lower bound
+here. The hard family does have efficient sorting-based
+algorithms. The result does not yield a superpolynomial
+Boolean lower bound, nor does it imply that every problem
+needing complicated compatible states has high circuit cost.
+\end{document}

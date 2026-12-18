@@ -1,0 +1,725 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\pr}{\mathbb P}
+\setlength{\emergencystretch}{2em}
+\title{A single cubic hard at every fixed depth\\
+\large Linear size with XOR and AND, quantitative lower bounds without XOR}
+\author{Jason Gray mathematics programme}
+\date{15 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+One explicit binary polynomial of degree three at each length
+requires size \[\exp(\Omega_D((n\log n/\log\log n)^{1/(D-1)}))\]
+in unbounded AND/OR circuits of every fixed depth $D\ge3$.
+It has linear bounded fan-in circuit size with XOR and AND,
+using only two layers of multiplications. An arbitrarily small
+fixed power above the square root of the input length suffices
+for the number of bits selecting a quadratic. The proof combines
+sparsification, signed restriction and simultaneous occupation
+of many parity groups. It also yields hard quadratic polynomials
+with high probability. We distinguish their existence from the
+explicit cubic. A linear change of the data bits attains the
+optimal exponent among arbitrary data encodings at every fixed depth.
+At depth three the amount of nonlocal information is sharp
+up to constants. Yet an optimal record can be nearly independent
+of any prescribed list of distinctions of rate below one.
+For linear lists the minimum mutual information is computed exactly.
+\end{abstract}
+
+\section{One polynomial}
+Fix any rational $0<\eta<1$. Take $n$ data bits $x$.
+Put $B=\lceil\log_2(n+2)\rceil$, $C=\lceil\log_2(B+1)\rceil$.
+For every power of two $M\le\sqrt{nB/C}$,
+partition these bits into $M$ groups by index modulo $M$.
+Let $z_{M,i}$ be the XOR in group $i$. Partition the list of
+$M$ groups consecutively into blocks of length $\lceil M^\eta\rceil$
+with a possibly shorter last block. Introduce one new bit
+$y_{M,i,j}$ per unordered pair, with diagonal, in each block.
+Our output bit is
+\[
+        f(x,y)=\sum_M\ \sum_{\substack{i\le j\\
+                i,j\text{ in one block at } M}}
+                   y_{M,i,j}z_{M,i}z_{M,j}
+                         \pmod 2.                        \tag{1}
+\]
+There are $O_\eta((nB/C)^{(1+\eta)/2})$ controls. Make
+this power as close to $1/2$ as desired by fixing $\eta$
+small. For any total length $N$ use $n=\lfloor N/2\rfloor$,
+pad with ignored bits and use zero at any initial lengths
+too small for the controls. The dyadic partitions are nested,
+so all parities together cost $O(n)$ binary XOR gates, starting
+at the finest partition. The rest uses sublinear size.
+The circuits are polynomial-time constructible with logarithmic
+depth and multiplication depth two. In particular the polynomial
+is explicit without any finite field construction or search.
+
+\begin{theorem}
+For all sufficiently large lengths, simultaneously for
+$3\le D\le \log n/(4\log\log n)$, exact unbounded fan-in
+AND/OR circuits with free literal negations for (1) have
+more than $2^A$ gates, where logs are binary and
+\[
+ b=\left\lfloor\frac{\eta\log n}
+              {10^5(D-1)\log\log n}\right\rfloor,\qquad
+ A=\left\lfloor 2^{-30}(nb)^{1/(D-1)}\right\rfloor .
+\]
+In this range $b$ can be zero near the upper end. In that
+case use $b=1$ instead. At each such $D$, except for a
+$2^{-\Omega_\eta(A^{1+\eta})}$ fraction of settings of
+\emph{all} controls, the resulting quadratic on $x$ already
+has this lower bound.
+\end{theorem}
+
+The exceptional fractions can also be summed over $D$.
+The explicit function is the cubic on both inputs. This
+theorem concerns ordinary gates. For arbitrary separate
+changes of representation see \href{quartic.pdf}{the tensor
+moment theorem}, which uses higher degree and substantially
+more controls.
+
+\section{Why a quadratic chosen by a few bits suffices}
+Fix $D$ and use a dyadic $M$ with $768A\le M<1536A$,
+which is available for large $n$. We use one scale only.
+Freeze the controls at all other scales arbitrarily. Their
+joint sign may be treated as a fixed weight on $x$.
+Consider a uniform random restriction with $m$ live positions,
+$1024A\le m\le4096A$. Call a group occupied if a live position
+belongs to it. Except with probability $2^{-100A}$ at least
+$320A$ groups are occupied. Indeed the probability of using
+only a specified set of $320A$ groups is at most
+$((320A/M)(1+M/n))^m$ by sampling without replacement.
+Multiply by $\binom M{320A}\le(eM/(320A))^{320A}$.
+The bound decreases with $M$ apart from the uniform
+$2^{o(A)}$ rounding loss, and at $M=768A$ its binary log
+is at most
+$320A\log e-704A\log(768/320)+o(A)<-100A$.
+
+On any such good subcube, the $r\ge320A$ occupied parities
+are independent uniform bits. For every fixed weight $|W|\le1$
+on the subcube, with $F=(-1)^f$ and $t=\lfloor M^\eta/256\rfloor$,
+\[
+       \E_y|\E_x WF|^{2t}\le
+             2^{-rt+2t^2\lceil M/\lceil M^\eta\rceil\rceil}
+               \le 2^{-290At}.                            \tag{2}
+\]
+Here $y$ averages only the current controls and $x$ is uniform
+on the subcube. Expand on $2t$ draws of $x$. For a block with
+$r_i$ occupied groups, the $r_i$ rows of sampled parities in
+$\F_2^{2t}$ must be mutually orthogonal, including each row
+with itself, or averaging one control gives zero. They are
+independent uniform rows. Their span lies in its orthogonal
+complement so has dimension at most $t$. At most $2^{2t^2}$
+subspaces of dimension at most $t$ occur, by listing $t$
+spanning vectors with zero padding. Each contains all rows
+with probability at most $2^{-r_it}$. Multiply over blocks,
+discarding any further constraints from unoccupied groups.
+This gives (2), since the positive correction divided by $t$
+is at most $4M/256$ for large $M$.
+
+\section{The simultaneous bound}
+Use the disjoint sparsification and switching argument of
+\href{depth.pdf}{One Boolean answer after a change of representation},
+Sections 2--4. We specify the quantitative changes. The
+logarithm of the disjoint count in its sparsification proof
+is at most $m/1024$ here: indeed
+$192(b+1)^2\log(eR^b)/R\le1/1024$ already for
+$R=(4096(b+1))^8$, $b\ge1$. The number of sparse tests on
+the subcube has logarithm
+\[
+ O(m R^b b\log(2m+1))=o_\eta(At).
+\]
+To see uniformity, $A$ is at least a constant times
+$(\log n)^4$, $\log A\ge(\log n)/(D-1)-31$ and
+$R^b\le A^{\eta/10}$ for sufficiently large $n$ (also for
+$b=1$). Moreover $b=O(\log A)$ and $m=\Theta(A)$.
+
+Absorb any fixed sparse test into $W$. Markov in (2) at
+$2^{-128A}$ gives exceptional probability at most $2^{-34At}$.
+Taking the union over the tests and summing the disjoint pieces
+gives, except with probability $2^{-30At}$ on each good subcube,
+\[
+             \max_{J\text{ width-}b\text{ CNF}}
+                    |\E_x FJ|\le 2^{-124A}.                \tag{3}
+\]
+The same assertion holds with a preassigned weight. Thus
+except on a $2^{-15At}$ fraction of control choices, the
+probability over restrictions of landing on a good subcube
+where (3) fails is at most $2^{-15At}$. The quantifier over
+circuits comes \emph{after} this choice of controls.
+
+Apply Section 4 of the cited paper on $n$ positions, with
+$w=256A$, $D-3$ switching rounds and final retention giving
+mean $2048A$. Its numerical bound on retention still holds
+because $A^{D-1}\le 2^{-30(D-1)}nb$. The bottom truncation,
+switch failures and binomial tails together cost at most
+$2^{-150A}$ for large $n$. Bad occupancy costs at most
+$2^{-100A}$. The signed expansion from OpenAI's Lemma 3.1
+cited there costs expected absolute mass at most two, also
+when used only on good outcomes. By (3), allowing the
+constant-test cost of complementation, each circuit $H$ of
+depth at most $D-1$ and size at most $2^A$ therefore satisfies
+\[
+                     |\E_x FH|\le2^{-60A}.
+\]
+The constant test gives balance. Any exact depth-$D$ circuit
+of that size would, after possibly complementing, cover
+at least a third of the cube by at most $2^A+2n$ child
+events contained in one sign. Each has probability at most
+$2^{-60A}$, a contradiction. This holds uniformly for each
+freezing of the other controls. Averaging over them proves
+the claimed typical quadratic result. Fixing all control
+inputs in an exact circuit proves the explicit cubic assertion.
+The ignored inputs can always be fixed as well.
+
+\section{A power saving from a linear change of coordinates}
+
+There is an exact comparison for the same polynomial.
+Take $0<\eta\le1/3$, put $P$ equal to the largest scale,
+and change coordinates on the first input only. In each
+finest group replace one bit by the group parity, keeping
+all others. This is a linear involution. Put $R=P^{(1+\eta)/2}$.
+\begin{prop}
+Before the change the logarithm of depth-three size is
+$\Omega(P)$. Afterwards it is $\Theta_\eta(R)$, optimal
+in order among \emph{all} encodings of $x$ independent of $y$.
+This includes encodings that add arbitrarily many input bits
+and need only work on their image. The control coordinates
+stay as given.
+\end{prop}
+\begin{proof}
+The first bound is the theorem. For every data encoding fix
+one datum with all finest parities one. Fix the controls
+below the finest scale to zero. The output on the remaining
+controls is parity on $\Theta(P^{1+\eta})$ independent bits.
+The classical depth-three parity lower bound of H\aa stad
+gives $\Omega(R)$ in the exponent. All encoded data bits
+have become constants.
+
+For the upper bound, all $P$ finest parities are literals
+in the new coordinates. Let $U$ be the least dyadic scale
+at least $\sqrt P$. Guess all $U$ parities at that level,
+verified separately by CNFs on $P/U$ finest bits. Guess
+all controls below $U$, checking them by literals. This
+costs $O(U^{1+\eta})=O(R)$ bits and determines every
+contribution below $U$.
+
+For $M\ge U$ each block output depends on at most
+\[
+      O(M^{2\eta}+M^\eta P/M)=O(R)
+\]
+bits, the local controls and all the finest parities
+feeding those groups. Here $2\eta\le(1+\eta)/2$.
+Summed over these blocks, counting shared inputs again at
+each level, the total is $O_\eta(P^{1+\eta}+P\log P)
+=O_\eta(R^2)$. Gather consecutive blocks into batches
+until their accumulated input count reaches $R$, allowing
+a short final batch. Each batch involves $O(R)$ inputs
+and there are $O_\eta(R)$ batches. Guess the XOR for each
+batch, checked by a truth-table CNF of at most $2^{O(R)}$
+clauses. Take the OR over all guess strings giving the
+desired final bit of the conjunction of their checking
+clauses. This gives the claimed size and depth.
+\end{proof}
+
+Thus at $\eta=1/3$ the exponents in $nB/C$ are at least
+$1/2$ before and exactly $1/3$ after. By fixing a smaller
+$\eta$ the second power approaches $1/4$. One new parity per
+group achieves the full possible saving in the order of the
+logarithm. Allowing simultaneous changes of the controls
+would remove the parity argument. For a different cubic
+with a sufficient condition stated in terms of collision
+entropy see \href{ccubic.pdf}{the field syndrome construction}.
+
+\begin{theorem}
+One and the same invertible linear change of data coordinates
+attains the optimum at \emph{every} fixed depth $D\ge 2$,
+for the full range $0<\eta<1$. The logarithm of the optimal
+size, with control bits left in their given coordinates, is
+\[
+                      \Theta_{D,\eta}(P^{(1+\eta)/(D-1)}).
+\]
+\end{theorem}
+\begin{proof}
+Fixing the data as above and using the depth-$D$ parity
+lower bound proves necessity, including the elementary
+depth-two case. To achieve this price first expose the finest
+parities. Order them by reversing the binary digits of the
+residue index, using $\log P$ digits. Each group at every
+coarser scale is a consecutive interval in this order since
+its residue specifies the low digits. Replace the list of
+finest parities by its successive prefix XORs. Both linear
+changes are invertible. Now \emph{each} $z_{M,i}$ is the XOR
+of at most two input bits, simultaneously across all scales.
+Each individual summand of (1) uses at most five input bits.
+
+For clarity, the XOR of $s$ Boolean functions each on at
+most five literals has circuits of either output polarity
+and either AND or OR root at depth $D$ with logarithmic size
+$O_D(s^{1/(D-1)})$. At depth two use a truth table.
+For $D>2$ divide the list into $\lceil s^{1/(D-1)}\rceil$
+nearly equal lists. With an OR root, take the OR over all
+desired parity patterns of the AND of the indicated list
+checks. Implement each by induction with an AND root and
+merge those roots into the conjunction. For an AND root
+use the dual construction excluding the wrong patterns.
+The list lengths are $O(s^{(D-2)/(D-1)})$, so both the
+cost of all patterns and the inductive cost fit the bound.
+No disjointness of variables is required. Apply this to
+$s=\Theta_\eta(P^{1+\eta})$.
+\end{proof}
+
+In particular the saving persists at every fixed $D\ge3$.
+The original logarithmic size is at least of order
+$P^{2/(D-1)}$. The new exponent is optimal even if the
+competing data representations are allowed arbitrary
+redundancy. Thus the separation measures exactly what can
+be achieved on one side of the problem.
+
+\paragraph{Further scope of Section 3.}
+The same tail and a union bound work for $2^{o_\eta(A^{1+\eta})}$
+fixed masks $W(x)$, chosen before the controls. This gives
+the interactive conclusion of Section 7 of the cited paper
+with the data in their original coordinates. Control bits
+can be reindexed by any bijection. Arbitrarily reencoding
+$x$ can expose all the relevant parities as individual bits
+at a given scale and invalidate the occupancy argument.
+Explicit quadratics and a fixed power improvement in the
+depth-three exponent remain separate problems.
+\section{How nonlocal must a successful change be?}
+
+There is a cost even if the number of new coordinates is free.
+For fixed $D\ge3$ and $0<\xi<1$, let $1\le u\le n^{1-\xi}$.
+After the controls are fixed allow as literals \emph{all}
+functions admitting a decision tree of depth at most $u$ on
+the original data bits. In particular arbitrary functions of
+any $u$ coordinates are available, without any restriction on
+overlap. Put $q=n/u$ and
+\[
+ b'=\max\left(1,\left\lfloor\frac{\eta\log q}
+             {10^5(D-1)\log\log q}\right\rfloor\right),
+ \qquad
+ A'=\left\lfloor2^{-50}(qb')^{1/(D-1)}\right\rfloor.
+\]
+\begin{theorem}
+Outside an exceptional fraction $2^{-\Omega_\eta((A')^{1+\eta})}$
+of the control settings, the answer requires more than
+$2^{A'}$ gates of depth $D$ on these free literals.
+This remains true with up to $A'$ additional arbitrary
+Boolean functions of the data fixed before the controls. The
+exceptional set can depend on this fixed list.
+\end{theorem}
+\begin{proof}
+Repeat Sections 2 and 3 with $A',b'$ replacing $A,b$.
+The chosen dyadic scale exists since $q\le n$.
+Occupancy is still measured among $n$ positions, the error
+from rounding is still $o(A')$ in the logarithm, and
+$R^{b'}\le (A')^{\eta/10}$ for large $q$ with the
+sparsification constant $R=(4096(b'+1))^8$.
+Thus (3) holds with these replacements, including for the
+masks specifying the joint values of the extra functions.
+The $2^{A'}$ masks cost a negligible factor in the exceptional
+fraction.
+
+Fix a good setting, guess the extra functions and consider each
+depth-$(D-1)$ child piece after orienting the top gate as OR.
+All free literals attached directly to the top OR may
+be combined into one additional OR piece. Flatten same-type
+wires, copying roots at different depths if needed. At each
+gate collect all directly attached free literals into one
+group with its own gate's operation. There are at most
+$2^{2A'}$ such groups for large $n$, irrespective of their
+fan-ins.
+
+Each OR group is a width-$u$ DNF by listing accepting paths
+for its literals, and each AND group a width-$u$ CNF.
+Apply an initial restriction of retention $1/(4096u)$.
+By the switching lemma, except with probability
+$2^{2A'}(10/4096)^{256A'}$, all groups have decision trees
+of depth at most $256A'$. A group at height one is an
+entire bottom gate. Express it with its parent's root type
+and merge into that parent. A group at height two is
+expressed with its own gate's type and merged there as well.
+Both use bottom width at most $256A'$. For a group higher
+up, place a two-layer expression at height two with the
+required alternating type and use unary padding to feed
+its gate. The extra unary gates and group roots above
+the bottom layer still number at most $2^{2A'}$ for
+large $n$, since the original count was at most $2^{A'}$
+times a depth-dependent factor. In particular a piece of
+depth one may first be padded to height two. There is no
+bound needed on the number of bottom clauses.
+
+Proceed with the $D-3$ switches and the signed restriction
+as before. The starting mean is now $q/4096$ in place of
+$n$, so the extra factor $4096$ in the retention inequality
+is absorbed by using $2^{-50}$ instead of $2^{-30}$ in $A'$.
+The composite restriction is still uniform given its
+dimension. This proves correlation at most $2^{-60A'}$
+for each masked piece. In an exact computation each such
+piece accepts only its intended sign within the mask.
+Summing over all guesses and pieces gives at most
+$2^{A'}(2^{A'}+1)2^{-60A'}$, contradicting balance.
+\end{proof}
+
+Consequently any data layout attaining the optimum of
+Section 4 with every supplied bit computed by at most $u$
+adaptive queries must have
+\[
+                         u=\Omega_{D,\eta}(P^{1-\eta}).
+\]
+The implicit constant can also depend on the allowed constant
+in the upper bound on logarithmic size.
+Indeed for $u\le n^{2/3}$ the theorem compares
+$(n/u)\log n/\log\log n$ to $O(P^{1+\eta})$, and larger
+$u$ already suffices for the inequality. At depth three
+and $\eta\le1/3$ the single-parity construction uses
+$O(n/P)$ probes per new coordinate. Thus for every fixed
+$\epsilon>0$ one can choose a cubic requiring locality at
+least $n^{1/2-\epsilon}$ to attain its optimal depth-three
+exponent, with locality at most $\sqrt n$ sufficient.
+The gap for a given $\eta$ remains open.
+
+\section{The exact order of the common information cost}
+
+The largest locality alone could be misleading. Could just one
+difficult bit do all the work? Or could a complicated layout
+become entirely local once a fraction of the data is known?
+We now allow a computation more freedom than a fixed circuit
+using a fixed layout.
+
+Prepare any finite record $J$ from the data before the controls
+are known. Once given $J$ and \emph{all} the controls, the
+decoder chooses an arbitrary depth-$D$ circuit with all the
+free decision-tree literals of Section 5. The circuit, including
+its literals, can depend without cost on $J$ and the controls.
+It only needs to be right on data consistent with this record.
+For stochastic records require exact answers for each possible
+record of every input. There is no restriction on how the
+encoder computes $J$. Write $H_\infty(J)=-\log\max_j\Pr(J=j)$.
+
+\begin{theorem}\label{conditional}
+Fix $D\ge3$, $\eta,\xi$ as above and any $0<\delta\le1$.
+There is $c>0$ such that for $1\le u\le n^{1-\xi}$ and
+\[
+       a=\left\lfloor c
+            \left(\frac{n\log n}{u\log\log n}\right)^{1/(D-1)}
+          \right\rfloor
+\]
+the following holds. If every decoded circuit has size at
+most $2^a$, then on the uniform distribution on \emph{any}
+coordinate subcube with at least $\delta n$ free bits,
+\[
+                        H_\infty(J)\ge a .
+\]
+In fact the set of data in that subcube on which any one
+record value is possible has relative density at most $2^{-a}$.
+\end{theorem}
+
+\begin{proof}
+Fix the subcube with $s\ge\delta n$ free positions and one
+record value. Let $W$ indicate its possible inputs on the
+subcube. We require a single choice of controls good for this
+one fixed mask. There is no union bound over subcubes or
+record values.
+
+Use the argument of Section 5 on the $s$ positions with
+$q=s/u$, its $b'$, and $a$ in place of $A'$. Choose $c$
+small enough depending only on the fixed parameters that
+$a$ is at most the indicated $A'$ and there is an available
+dyadic $M$ with
+\[
+               768a/\delta\le M<1536a/\delta .
+\]
+This is possible since $\log q\ge(\xi/2)\log n$ eventually
+and $P$ is of order $\sqrt{n\log n/\log\log n}$.
+The sparsification count is still $2^{o(a^{1+\eta})}$
+on the relevant subcubes, since $a$ is comparable to $A'$
+up to fixed factors.
+
+A group contains at most $n/M+1$ of the original positions.
+Conditional on $m$ surviving positions with
+$1024a\le m\le4096a$, the probability that at most $320a$
+groups are occupied is at most
+\[
+ \binom M{320a}
+    \left(\frac{320a}{\delta M}(1+M/n)\right)^m .
+\]
+For small $\delta$ the binomial coefficient in this crude
+estimate is too large. Instead sample the positions in order.
+Until reaching $320a$ groups the conditional probability of
+a previously occupied group is at most
+\[
+ \frac{320a(n/M+1)}{s-m}\le 0.42
+\]
+for large $n$. Hence failure is bounded by the probability
+of at most $320a$ successes in $1024a$ independent trials
+with success probability $0.58$, by coupling until the
+threshold. Hoeffding bounds this by
+$\exp(-2(0.58-320/1024)^2\,1024a)<2^{-100a}$.
+
+In (2) take $t=\lfloor\delta M^\eta/256\rfloor$. The
+positive correction divided by $t$ is at most
+$4\delta M/256\le24a$, so (2) and (3) still give their
+respective exponents with $a$ in place of $A$. Uniform
+free data give independent parities on the occupied groups
+regardless of how many positions had already been fixed.
+The switches and final signed restriction now give
+$|\E WF H|\le 2^{-60a}$ for some common choice of controls
+and every depth-$(D-1)$ child test $H$ as in Section 5.
+In particular $|\E WF|\le2^{-60a}$.
+If $\E W>2^{-a}$ then both signs within $W$ have absolute
+mass at least $(2^{-a}-2^{-60a})/2$. For the selected
+record and controls an exact circuit or its complement
+covers one sign there by at most $2^a+1$ child tests.
+Each costs at most $2^{-60a}$ in mass since it is one-sided
+within $W$. This is impossible. A record probability is at
+most the fraction of inputs on which the record is possible.
+\end{proof}
+
+\begin{corollary}\label{amount}
+At depth three with bounded $u$, any size bound with logarithm
+$o(P)$ forces $\Omega(P)$ bits of record min-entropy on every
+such subcube. A $P$-bit record suffices even to attain the
+optimal fixed-layout exponent of Section 4. In particular,
+in any fixed encoding attaining that exponent the joint
+values of its nonlocal bits alone have this entropy bound.
+\end{corollary}
+\begin{proof}
+For the upper bound use the $P$ prefix parities. They may
+be supplied as extra literals with the ordinary data bits or
+fixed in the decoder. For the last assertion take as $J$
+all layout coordinates not computable by $u$ queries. The
+remaining coordinates are free literals. This even works if
+we first fix a subcube and classify coordinates by locality
+\emph{on that subcube}, since a decision tree there extends
+by ignoring the fixed positions.
+\end{proof}
+
+Thus on uniform data, after any adaptive inspection of at most
+$(1-\delta)n$ original positions the same lower bound holds
+conditional on each reachable transcript, with the inspection
+rule fixed independently of the hidden record. Transcripts of
+deterministic bit inspection leave precisely subcubes. One can
+also fix the coins of an independent inspection rule. This
+is a statement about every transcript, not only an average
+entropy estimate.
+
+\section{No common nonconstant bit is necessary}
+
+The last theorem gives a sharp compulsory \emph{amount} of
+preparation. It might suggest that some definite distinction
+of the data must belong to every successful record. The
+following gives the opposite conclusion with the same example,
+even for layouts that attain the fixed-layout optimum at
+every fixed depth.
+
+Let $Z$ be the vector of $P$ prefix parities of Section 4.
+Choose one ordinary raw bit from each finest group and call
+the vector of these $P$ bits $B$. For all sufficiently large
+$n$ every group contains at least two bits. On uniform inputs
+$B$ and $Z$ are independent uniform vectors: conditional on
+$B$ every finest parity is still an independent fair bit, and
+the prefix change is invertible. Compare the two records
+\[
+                          J_0=Z,\qquad J_1=Z+B
+\]
+over $\F_2$. They are independent, each of entropy $P$.
+Both layouts can retain the remaining raw data as follows.
+In each finest group remove a bit other than the one chosen
+for $B$ and replace the $P$ removed bits by the record. Both
+changes are invertible linear transformations. The second
+recovers each prefix as the XOR of two literals. Consequently
+every summand of (1) still depends on at most nine bits and
+the same optimality proof applies. Even in the more generous
+record-dependent decoder model, a single raw bit suffices
+to unmask any specified prefix once its record bit is fixed.
+
+Every function of the data determined by \emph{both records
+separately} is therefore constant: it is independent of itself
+under a law of full support. This concerns the prepared records,
+not the full invertible layouts. All the original bits together
+of course determine every distinction. The example also rules
+out a positive lower bound on mutual information of the
+prepared record with $Z$ itself. What can still be forced
+is a joint property of the record and its permitted later
+accesses. Recovering a canonical object under that weaker
+notion of access remains open.
+\section{Avoiding a prescribed theory of the input}
+
+Independence of two records rules out a common deterministic
+bit. It does not exclude substantial information about a
+preassigned list of candidate distinctions. We can rule that
+out as well, even after a growing number of inspections. Write
+$\operatorname{TV}$ for total variation distance. All input
+data in this section are uniform. Encoders are deterministic
+after their construction.
+
+\begin{theorem}\label{hide}
+Fix depth three and $0<\eta\le1/3$. Put
+$T=\lfloor P^\eta\rfloor$. For \emph{any} fixed $0<\rho<1$
+and function $V$ of the input data with at most $2^{\rho n}$
+values, there is a linear invertible layout attaining the
+optimal depth-three exponent in Section 4. Its $P$ prepared
+bits $J$ are uniform. They can be chosen so that
+\[
+                \operatorname{TV}((J,V),(U,V))
+                       \le 2^{-\Omega_\rho(T)},           \tag{4}
+\]
+where $U$ is an independent uniform $P$-bit vector. This
+remains true with an arbitrary adaptive transcript of
+$c_\rho T/\log n$ raw bit inspections appended to $V$, for a
+small enough fixed $c_\rho>0$. The inspector knows $V$ and
+is given the record in either experiment. The same layout
+works for every such inspector.
+
+One can include $Z$ itself among the distinctions in $V$.
+In that case even given $V$, the record looks almost uniform.
+For rules without prior knowledge of $V$, the information about
+the list in the record and transcript is at most the number of
+inspections plus an exponentially small error.
+\end{theorem}
+\begin{proof}
+Reserve one removable bit per finest group. Let $B$ denote the
+other $n-P$ raw bits. Then $(Z,B)$ is a uniform change of
+coordinates, where $Z$ still denotes the prefix vector.
+Use $J=Z+LB$, where each of the $P$ rows of $L$ is chosen
+independently. To choose a row, XOR $T$ independent vectors,
+each zero with probability $1/2$ and otherwise a uniform
+coordinate vector of the $B$ space. Thus the row has weight
+at most $T$. Every choice gives an invertible layout $(J,B)$.
+
+First verify the cost for \emph{every} such matrix. Put
+$R=P^{(1+\eta)/2}$. A block at scale $M$ uses
+$O(M^{2\eta}+M^\eta(T+1))$ literals of this layout and
+the controls: each group parity is obtained from two masked
+prefixes and their pads. This count is $O(R)$ since
+$2\eta\le(1+\eta)/2$. Summing over all blocks gives
+$O_\eta(P^{1+\eta}+PT)=O_\eta(R^2)$ occurrences, counting
+a literal once within each block. Batch the blocks into
+$O_\eta(R)$ parts of $O(R)$ inputs as in Section 4. Guess
+each part's answer, and verify by truth-table CNFs. This
+proves optimality. Only raw bits and the record were used.
+
+Now let $V'$ denote $V$ together with any fixed list of at
+most $T$ raw coordinates. Draw $X,X'$ independently from
+the conditional law given the same value of $V'$ drawn from
+its marginal. For a sufficiently small constant $\alpha>0$
+depending on $\rho$, the chance that their $B$ parts have
+distance below $\alpha(n-P)$ is at most
+\[
+        2^{\rho n+T}2^{P+(n-P)H_2(\alpha)-n}=2^{-\Omega_\rho(n)}.
+\]
+Indeed each data point has at most $2^{P+(n-P)H_2(\alpha)}$
+such neighbors in the entire cube. In a fiber of size $s$
+this number divided by $s$ bounds the conditional probability.
+The factor $s$ cancels against the probability of the fiber.
+Choose $H_2(\alpha)<(1-\rho)/2$.
+
+For any other pair the absolute bias of one pad difference
+over its random row is at most $(1-\alpha)^T$. Thus even
+allowing the prescribed difference in $Z$,
+\[
+ \E_L\E_{V'}\sum_j\Pr(J=j\mid V',L)^2
+       \le 2^{-P}(1+(1-\alpha)^T)^P+2^{-\Omega_\rho(n)} .
+\]
+This is the collision argument for universal hashing with
+a sparse family and a source-dependent shift. By
+Cauchy--Schwarz the expected total variation in (4) with
+$V'$ is at most one half the square root of $2^P$ times
+the displayed right side minus one \emph{inside} the
+square root. Since $T\gg\log P$, this is $2^{-\Omega_\rho(T)}$.
+
+Sum these distances over all ordered lists of up to
+$\lfloor c_\rho T/\log n\rfloor$ indices. Their number is
+at most $2^{2c_\rho T}$ for large $n$. Fix a matrix with
+sum no larger than the expectation, still exponentially
+small. For a deterministic adaptive inspector, the event
+of following a given index list is determined by $V$, the
+given record and the values at that list. Restrict each
+joint law to the corresponding event and sum absolute
+differences. This bounds the transcript distance by that
+same sum. Randomization follows by averaging. Finally in
+the independent experiment $U$ conveys no information
+about $V$ and the answers contribute at most one bit per
+inspection when the inspector's choices depend only on
+the record, previous answers and independent coins.
+If choices also depend on $V$, their indices may themselves
+reveal $V$. In that case the entropy comparison is with
+the \emph{same} informed inspection rule in the independent
+experiment. Continuity of entropy on alphabets of logarithmic
+size $O(n)$ costs only $2^{-\Omega_\rho(T)}$.
+\end{proof}
+
+\paragraph{Order of quantifiers.}
+The list of distinctions comes first. No record can be
+independent of every candidate simultaneously since it can
+itself be proposed as a candidate. But a single list may
+contain linearly many joint bits, and the chosen layout then
+works against every subsequent inspection rule within the
+bound. The probability statement concerns uniform data.
+The cost and exact correctness of this layout hold on every
+input. Corollary~\ref{amount} still forces order $P$ bits
+of information in this record. Thus even replacing a common
+deterministic intermediate value by mutual information with
+an arbitrary fixed summary of rate strictly below one does
+not give a necessary method in this experiment.
+\section{The exact minimax value for a linear candidate}
+
+For a linear list of proposed distinctions, the threshold can
+be taken all the way to the entropy limit. Let the candidate
+be $V=AX$ of binary rank $r$ on the $n$ uniform data bits.
+
+\begin{theorem}
+Among deterministic uniform $P$-bit records, even requiring that the
+record together with raw bits give an invertible linear layout
+attaining the optimal fixed-layout exponent at \emph{every}
+fixed depth, the minimum is
+\[
+                        \min I(J;V)=(P+r-n)_+.
+\]
+When $r\le n-P$ the joint law is exactly independent.
+Each prefix needs at most one raw bit to unmask.
+\end{theorem}
+\begin{proof}
+The lower bound is $H(J\mid V)\le H(X\mid V)=n-r$ for
+deterministic records. Use the coordinates $(Z,B)$ of Section 8
+and restrict their coordinate functionals to $K=\ker A$.
+Write $z_i$ for the restricted prefix functions, $b_j$ for
+the other restricted functions. Together they span $K^*$.
+Let $W$ be the span of the $b_j$. Select $d$ of the $z_i$
+giving a basis modulo $W$. Keep those prefix coordinates
+unchanged. The current span $S$ has dimension $d$ and
+$S+W=K^*$.
+
+For each remaining $i$, if $S$ is proper, either $z_i$
+lies outside $S$ or some $z_i+b_j$ does, since otherwise
+$W\subseteq S$. Choose such a row and enlarge $S$. Once
+$S=K^*$ no further changes are needed. On the entire data
+space the corresponding $P$ rows are $J=Z+LB$ with row
+weights of $L$ at most one. The joint layout is invertible,
+and each group parity costs at most four literals as in
+Section 7. Its exponent is optimal at every fixed depth.
+On each affine fiber of $V$ the record is uniform on an
+affine image of dimension $\min(P,n-r)$ by construction.
+Subtract this conditional entropy from $P$.
+\end{proof}
+
+In particular even specifying $n-P$ independent linear
+distinctions in advance cannot force a positive amount of
+information about them into an optimal record. The remaining
+raw bits are essential to the interpretation. All these
+layouts can answer the same questions because a small number
+of well-chosen additional readings can change completely
+which distinction a record bit expresses.
+\end{document}

@@ -1,0 +1,395 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\wt}{\operatorname{wt}}
+\setlength{\emergencystretch}{2em}
+\title{How much of a strategy must a proof compute?\\
+\large A linear comparison with certified strategies and a superlinear distinct-gate lower bound}
+\author{Jason Gray mathematics programme}
+\date{15 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A false quantified Boolean formula requires a joint universal
+strategy. We count the gates needed across all moves, allowing
+arbitrary reuse. In a circuit proof with universal reduction,
+even globally shared gates suffice to recover the entire strategy
+at linear cost. For guarded reduction one can also recover, at
+linear total cost, a propositional circuit-Frege proof certifying
+the strategy. This also holds for ordinary substitution by
+constants. The converse is linear too. An explicit bounded
+occurrence three-block 3-CNF family forces a superlinear number
+of distinct gates in such proofs. Even unrestricted semantic
+propositional inferences cannot remove this cost. The application
+uses OpenAI's lower bound on the volume of list distinctness.
+The quantified reduction rule is essential to the application.
+\end{abstract}
+
+\section{The shared object}
+Use a false closed prenex Boolean formula with $n$ variables
+in their given order and CNF matrix $M$. The propositions in
+a proof are over these variables. The initial lines are the
+clauses, and the final line is zero. Interpret the whole proof
+in one circuit with unrestricted fan-out and depth, input
+variables and constants, binary Boolean gates, and free
+edge negations. A line points to a wire, possibly complemented.
+Charge each distinct gate once, including all substitution
+circuits. Charge neither the number of times a wire is read
+nor the number of times a line is written. A conservative
+extension name may be used as an alias for a circuit if all
+dependencies, including those of aliases, are respected.
+We work with the expanded DAG, so no extra independent
+indeterminates are available. The support restrictions on
+wires below are syntactic.
+
+Allow arbitrary sound propositional inferences from earlier
+lines, with unrestricted arity. The sole nonpropositional
+rule is universal reduction. From a line $L$ using variables
+no later than a universal bit $u$, one can infer
+\[
+                         R=L[u:=b],
+\]
+where $b$ is any circuit on strictly earlier variables. The
+output $R$ is a circuit over strictly earlier variables.
+For the semantic lower bound it suffices that $R$ have
+this value, regardless of how represented. We also allow
+the special rule
+\[
+                  R\lor(u\ne b)\quad\longrightarrow\quad R,
+                                                        \tag{1}
+\]
+where $R,b$ use only earlier variables. Call this guarded
+reduction. It substitutes $b$ and drops a false disjunct.
+All results apply with every earlier bit as a separate
+quantifier, so the number of alternating blocks is immaterial
+to the comparisons.
+
+A universal strategy is one circuit on all existential bits
+with one output $Y_u$ for every universal bit $u$, each
+using only earlier existential bits. It wins if $M[Y]$,
+obtained by simultaneous substitution, is identically false.
+These strategies are precisely what the false game requires:
+past universal moves in an ordinary winning strategy can be
+wired to their computed values in order. Let $T$ be the
+minimum number of distinct gates in a winning strategy, and
+let $G$ be the minimum proof cost under the semantic rules.
+
+\begin{theorem}\label{strategy}
+One has $T=O(G+n)$ and $G=O(T+n+m)$, where $m$ is the
+total written matrix length. The upper bound uses only
+guarded reduction and semantic propositional inferences.
+No depth or length bound on the proof is needed for the
+lower bound.
+\end{theorem}
+\begin{proof}
+Keep only the first occurrence of each signed line wire,
+redirecting dependencies to that occurrence. Truncate at
+the first zero if necessary. This leaves at most
+$2(G+n+2)$ lines. In particular this cost does not
+multiply by the number of universal bits.
+
+For each $u$ take, in proof order, all reductions of $u$,
+with results $R_i$ and substitutions $b_i$. Choose the value
+$b_i$ of the first reduction with $R_i=0$, defaulting to zero
+if there is none. Use a chain of multiplexers with the stated
+priority. The choices use only earlier variables. Wire earlier
+universal variables to their strategy outputs throughout the
+whole circuit. This creates no cycle, by the order restriction
+on each $R_i,b_i$, and requires just one copy of each
+original gate. The total number of new gates is linear in the
+retained reductions.
+
+If on some existential string the substituted matrix were
+true, take the first false proof line on the completed string.
+It must be a reduction result $R_i$ for some $u$. All earlier
+results for $u$ are true. Thus $u=b_i$ on this string.
+The premise is false as well, for both versions of reduction.
+This contradiction proves the lower bound.
+
+Conversely let $Y$ win. The matrix implies
+\[
+                         D=\bigvee_u(u\ne Y_u).
+\]
+Take this as a semantic inference. Write it as a growing
+disjunction in prefix order, starting with zero. Guarded
+reductions in reverse order remove the last disjunct at
+each step. All the remaining disjuncts are strictly earlier
+than the reduced variable. The growing disjunction needs
+$O(n)$ gates altogether, and the initial clauses cost $O(m)$.
+\end{proof}
+
+The argument refines the usual universal strategy extraction
+for quantified Frege with universal reduction. For background
+see Beyersdorff, Bonacina and Chew, \emph{Lower bounds:
+from circuits to QBF proof systems}, ITCS 2016. What matters
+here is retaining a \emph{single} computation across all
+moves, all possible tests and all repeated line references.
+
+\section{What must also be proved}
+For a syntactic version use propositional circuit Frege.
+One convenient presentation permits any fixed finite complete
+Frege basis with modus ponens and substitution of circuit
+wires into fixed templates. We can freely use consequences
+of a constant number of schematic gates and inputs whose
+validity follows by a constant truth table on those inputs.
+There are only finitely many such templates at any fixed
+bound. Each has a constant-size derivation in the chosen
+complete basis by the standard deduction theorem and
+substitution. This presentation counts the gates of a
+shared DAG. If a basis uses binary gates other than those
+of the template one may first implement them by fixed-size
+circuits. This is the circuit presentation of propositional
+extended Frege. Indeed introducing one extension definition
+per gate gives the ordinary names, and replacing extension
+names by pointers gives the circuit form. For an ordinary
+written proof we count actual symbols, so the lower bounds
+on distinct gates remain lower bounds on that size as
+well.
+
+Let $G_{\rm g}$ be the minimum cost using this propositional
+calculus and guarded reduction. Define $T_{\rm cert}$ by
+minimizing the total distinct gate cost of $Y$ and a
+propositional circuit-Frege refutation of the clauses $M[Y]$,
+sharing all common computations. The strategy must obey the
+prefix constraints.
+
+\begin{theorem}\label{cert}
+One has
+\[
+       T_{\rm cert}=O(G_{\rm g}+n+m),\qquad
+       G_{\rm g}=O(T_{\rm cert}+n+m).
+\]
+If ordinary syntactic substitution reductions are allowed
+as well, let $d$ be the maximum over $u$ of the number of
+distinct replacement circuits $b$ in such reductions of $u$,
+excluding guarded reductions. A proof of cost $g$ gives
+\[
+         T_{\rm cert}=O(g+n+m+dg)
+\]
+and still gives an uncertified strategy of cost $O(g+n)$.
+Thus the comparison remains linear for constant substitutions
+and more generally for bounded $d$. Even without any such
+bound the certificate cost is at most quadratic, by counting
+$d$ after deduplicating lines.
+\end{theorem}
+\begin{proof}
+Use first-occurrence reduction and the strategies of
+Theorem~\ref{strategy}. In the propositional proof after
+substitution each old propositional step still works by
+closure under substitution. To implement reductions within
+this proof fix $u$, and write $R_i,b_i$ also for their
+substituted values. Use prefix conjunctions $P_i$ of the
+first $i$ results, with $P_0=1$. Represent the strategy
+by suffixes $Z_i$ choosing $b_i$ if $R_i=0$ and $Z_{i+1}$
+otherwise. The last default is zero, $Y_u=Z_1$.
+The implications
+\[
+            P_{i-1}\longrightarrow (Y_u=Z_i)
+\]
+have a derivation using constant work per index. The base
+is identity and the next follows from the preceding
+implication, $P_i=P_{i-1}\land R_i$ and the multiplexer
+table. These implications are tautologies, requiring no
+assumption that future results are true. When processing
+reduction $i$, $P_{i-1}$ has already been derived from
+earlier results. We thus have $\neg R_i\to(Y_u=b_i)$.
+Together with the guarded premise $R_i\lor(Y_u\ne b_i)$
+this gives $R_i$ and then $P_i$. The sum of all these
+list lengths is linear in $g+n$.
+
+For a syntactic substitution output the same argument uses
+the additional implication that under $Y_u=b_i$ the
+substituted premise equals the substituted result. Prove
+this for each corresponding pair of nodes of the premise
+and its copy by induction on gates. At a binary gate the
+two input congruences and a constant truth table suffice.
+Here is the accounting needed under global sharing. Identify
+syntactically identical subcircuits throughout. For each fixed
+$u,b$ prove these implications once per affected gate, using
+the common condition $Y_u=b[Y]$. Such a gate has $u$ in
+its original syntactic support, and nothing later, by the
+prefix restriction on the premise. Thus $u$ must be its
+\emph{greatest} variable, uniquely determined by the original
+gate. Each such gate needs at most $d$ implications, regardless
+of the number of reductions. Unaffected children are identical,
+and the base implication for the variable itself is immediate
+from the common condition, costing constant work per retained
+reduction. This gives the claimed bound. It requires the
+result to be the syntactic substitution, allowing sharing of
+identical subcircuits. An arbitrary semantic identification
+of a rewritten output has no such automatic short certificate.
+
+In the reverse direction use $D$ from the proof of
+Theorem~\ref{strategy}. For each clause $C$ of $M$ derive
+$D\lor C[Y]$ from $C$. Indeed under $\neg D$ all original
+variables and their replacements agree, with one derivation
+of these implications down the disjunction tree and then
+a gate induction for all clauses. The total cost is
+$O(n+m)$ besides the strategy. Replay the given
+propositional certificate with $D$ disjoined to every line.
+This costs constant work per retained line by the fixed
+inference templates: their consequences under the common
+guard follow by a constant truth table. We may first
+deduplicate this certificate just as before. Its last
+line gives $D$, and guarded reductions in reverse order
+finish the quantified proof.
+\end{proof}
+
+
+\section{A superlinear number of distinct gates}
+Write $L=2^h$, $r=2hL$ and $1\le t\le L$. Give $t$ lists
+of $L$ words of length $2h$ each. Write $x$ for the full
+$N=tr$ bits and $D(x)$ for the bit saying every list is
+internally distinct. There is no condition between lists.
+
+\begin{theorem}\label{qbf}
+There is an explicit family of false quantified formulas of
+prefix
+\[
+                     \exists x\ \forall y\ \exists j\
+                     \forall k\ \exists z
+\]
+with $y$ a single bit, $|j|,|k|=O(\log N)$, and matrix a
+bounded occurrence 3-CNF of length $\Theta(N)$.
+Every proof even under the unrestricted semantic propositional
+rules of Section 1 has at least
+\[
+                        \Omega(N(\log N)^\sigma)
+\]
+distinct binary gates for an absolute $\sigma>0$.
+This is uniform in the stated range of $t$ even though the
+input lists may share their entire proof and strategy.
+The same bound holds with the same matrix and just three
+blocks $\exists x\,\forall (y,k)\,\exists(j,z)$.
+\end{theorem}
+\begin{proof}
+Use an address $a$ consisting of a list number and two word
+indices. Define $C(x,a)$ to hold when the list number is
+valid, the indices differ, and their words coincide in that
+list. Then $D(x)=1$ exactly when no address succeeds.
+Require
+\[
+       (y\land C(x,j))\ \lor\
+       (\neg y\land\neg C(x,k)).                              \tag{2}
+\]
+A binary circuit of size $O(N)$ suffices. Pad the list
+dimension to the next power of two and use constant-size
+multiplexers at the internal nodes of a binary tree for
+each requested bit, checking validity separately. The total
+number of selector gates is $O(thL)$ and the remaining
+checks fit the bound. Use Tseitin variables $z$ in the
+last existential block for the circuit equations and
+output assertion, encoding each table of at most two
+inputs by clauses of width at most three. Introduce
+identity gates arranged in copy trees for large fan-outs,
+including those of input bits. There are only linearly many
+wires, so this gives bounded occurrence with linear length.
+For every $x,y,j,k$ the clauses permit an extension exactly
+when (2) holds.
+
+If $D(x)=1$, the unique winning first universal move is
+$y=1$. Playing zero allows (2) at every $k$. If
+$D(x)=0$, the unique winning move is zero. Playing one
+allows a collision witness $j$, whereas after playing
+zero the universal player supplies a collision as $k$.
+Thus the first output of every winning strategy computes
+$D$ on every input. Moreover the winning $k$ can be
+chosen as a function of $x$ alone. The counterplays against
+an incorrect $y$ also work when $k$ is announced alongside
+$y$, establishing the same requirement for three blocks.
+
+Use Theorem 2.2 of OpenAI,
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf}
+{\emph{The matrix multiplication exponent is nine fourths}}
+(24 November 2026), for the fixed field $\F_2$.
+Every trivalent network with binary wires computing this
+product of $t$ list-distinctness tests has volume greater
+than $trh^\sigma$ for some $\sigma>0$ and large $h$.
+A Boolean circuit with $g$ gates gives such a network
+of volume $O(g+N)$. At a gate use the zero-one indicator
+of the table, use ternary equality trees for fan-out and
+require the output to be one. Every accepted input has
+one internal assignment and every rejected input has none.
+Volume counts all vertices and wires, including exterior
+wires. Since $\log N=\Theta(h)$ the circuit lower bound
+follows. Apply Theorem~\ref{strategy}, noting that the
+quantified input also has $\Theta(N)$ variables.
+\end{proof}
+
+The matrix may instead be a four-block-prefix instance
+$\exists x\,\forall y\,\exists j\,\forall(k,z)$ with
+3-DNF matrix. Encode the negation of (2) by a 3-CNF
+with existential Tseitin bits and negate that CNF with
+the bits universally quantified. In the propositional
+proof take the DNF as one initial line. The strategy
+argument is identical.
+
+\paragraph{Arbitrary encodings with exact weighted decoding.}
+The forced first move also has a lower bound when a strategy
+is given implicitly. Suppose a preparation on $x$ and
+any decoder for the first move form two trivalent networks over the
+same fixed finite field with binary interfaces. Sum over
+arbitrary internal labels, including the interface, with
+weights given by products of local tables. Require the
+result with first output fixed to one to equal the
+winning indicator, with all cancellations performed.
+Joining the networks gives volume $\Omega(N(\log N)^\sigma)$
+for their sum, counting interface wires, where $\sigma$ may depend on the field. This allows arbitrary
+internal ambiguity with exact weighted semantics. It also
+covers an existential encoding with exactly one accepting
+witness. A mere guarantee that there is some witness is
+insufficient for this argument, as the weighted sum can
+vanish or have a different normalization. No such extra
+representation assumption enters Theorem~\ref{qbf}.
+
+\paragraph{What a two-block reduction would cost.}
+Consider any false $\exists x\,\forall(y,z)\ M(x,y,z)$
+forcing the same answer $y=D(x)$ on every winning play for
+that $x$. Suppose $M$ is given by a Boolean circuit of size
+$O(N)$, in particular a 3-DNF of linear length. For each
+fixed prime $p$ there is a power $q=p^d$ of size
+$\Omega_p((\log N)^{\sigma_p})$ such that on some positive
+input and on some negative input the number of winning
+continuations $z$ is a positive multiple of $q$. Indeed
+$\neg M(x,0,z)$ verifies $1-D$ and $\neg M(x,1,z)$ verifies
+$D$. Apply Theorem 2.1 of
+\href{ambiguity.pdf}{\emph{A linear verifier must sometimes
+admit many witnesses}} to the former and its Theorem 1.1
+with OpenAI's volume bound directly to the latter. Take the
+largest prime power of this base below a sufficiently small
+constant times $(\log N)^{\sigma_p}$. The two inputs can
+differ with $p$. Thus even unlimited ambiguity restricted
+to odd positive counts would not suffice. The three-block
+construction avoids having to supply witnesses for both
+answers, and this obstruction leaves the general two-block
+case open.
+
+\section{The propositional boundary}
+The proof-size conclusion concerns false quantified formulas.
+The unrestricted semantic rule applies to \emph{propositional}
+consequences only, and the universal rule must preserve prefix
+dependencies. A single arbitrary inference about the truth of
+the whole quantified sentence would bypass the argument.
+Likewise a gate abbreviation whose hidden definition uses
+future variables cannot be treated as an earlier input to a
+strategy.
+
+In the guarded syntactic comparison, the two costs in
+Theorem~\ref{cert} separate a computation forced by the
+moves from a propositional certificate of its correctness.
+Here the first cost alone is large. It does not follow
+that the certificate alone is large when the strategy is
+given for free. This distinction matters for the objective
+of lower bounds on ordinary propositional extended Frege.
+One possible route would force a costly verifier of the
+strategy even after charging none of its defining gates.
+The present theorem does not supply that step.
+\end{document}

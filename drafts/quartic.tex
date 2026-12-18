@@ -1,0 +1,246 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\pr}{\mathbb P}
+\setlength{\emergencystretch}{2em}
+\title{A quartic bit beyond the square-root exponent\\
+\large High moments from the cost of a collective cancellation}
+\author{Jason Gray mathematics programme}
+\date{15 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For fixed $D\ge3$ we construct a polynomial over $\F_2$ of
+degree at most $2D-2$ whose sign needs size
+\[
+       \exp\!\left(\Omega_D\!\left(
+          (N\log N/\log\log N)^{1/(D-1)}\right)\right)
+\]
+at Boolean depth $D$. At depth three this gives an explicit
+quartic with quadratic slices in each argument. The result
+allows separate arbitrary changes of coordinates. The construction
+uses a bound for the number of vanishing sums of pure tensors
+drawn from \emph{any} large subset of the binary cube. It suffices
+to price cancellations collectively, even if some small subsets
+cancel identically.
+\end{abstract}
+
+\section{A moment bound without independence}
+All logarithms are binary. For $x\in\bits^n$ put $a(x)=(1,x)$
+and $v_j(x)=a(x)^{\otimes j}$ over $\F_2$. Fix $k\ge2$.
+\begin{theorem}\label{moment}
+Suppose $S\subseteq\bits^n$, $|S|=2^m$, and $X_1,\ldots,X_{2t}$
+are independent uniform draws from $S$. For $m\to\infty$ and
+$t=o(m^{k-1})$,
+\[
+ \Pr\left\{\sum_{i=1}^{2t} v_k(X_i)=0\right\}
+                  \le 2^{-mt+o_k(mt)}.                     \tag{1}
+\]
+The exponent is sharp since pairing the first $t$ samples
+with the last $t$ works with probability $2^{-mt}$.
+The scale $t=O_k(m^{k-1})$ cannot in general be exceeded by
+an unbounded factor.
+\end{theorem}
+
+We give two elementary ingredients to make uniformity over $S$
+explicit.
+\begin{lemma}
+There is a linear map $\pi:\F_2^n\to\F_2^l$,
+$l=\lfloor m/2\rfloor$, all of whose fibers meet $S$
+in at most $2^{m-l+O(1)}$ points.
+\end{lemma}
+\begin{proof}
+Take a uniform binary matrix. Let $q=\lfloor m-l\rfloor+1$.
+The expected sum of $q$th powers of the fiber sizes is the
+expected number of ordered $q$-tuples mapping to a common point.
+For affine dimension $j$ choose $j+1$ spanning positions in at
+most $2^q$ ways, their values in at most $2^{m(j+1)}$ ways
+and the remaining values in at most $2^{j(q-j-1)}$ ways.
+The probability is $2^{-lj}$. Since
+$(q-1-j)(j-(m-l))\le0$,  the expectation is at
+most $q2^{q+m+(q-1)(m-l)}$. Take the $q$th root for a
+matrix no worse than the mean.
+\end{proof}
+
+\begin{lemma}\label{closure}
+For any subspace $W$ of dimension $\le u$ in the ambient space
+of $v_j$ on $l$ bits, with $j\ge1$ fixed and $u\ge1$,
+\[
+             |\{z:v_j(z)\in W\}|\le 2^{O_j(u^{1/j})}.
+\]
+\end{lemma}
+\begin{proof}
+On this set the rank of all monomials of degree at most $j$
+is at most $u$, by the constant coordinate. Scan monomials
+in graded lexicographic order, retaining independent evaluations.
+As in the stabilization argument in
+\href{masks.pdf}{What must be remembered to combine answers?},
+the resulting family is squarefree, closed downwards and has
+size equal to the number of points. It has at most $u$
+members of size at most $j$. Let $s\ge j$ be the smallest
+integer with $\binom{s}{j}\ge u$. The Kruskal--Katona shadow
+theorem (its real-binomial form due to Lov\'asz suffices) gives
+at most $\binom{s}{a}$ members of size $a>j$: their entire
+$j$-shadow is in the family. No member has size exceeding $s$.
+The total is at most $u+2^s$ and $s=O_j(u^{1/j})$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{moment}]
+Project each sample to $z_i=\pi(X_i)$ with the first lemma.
+Write $r$ for the rank of the $2t$ columns $v_{k-1}(z_i)$.
+Choose a set of basis positions in at most $2^{2t}$ ways,
+and their projections in at most $2^{lr}$ ways. Each remaining
+projection is in the closure of this basis, so has at most
+$2^{O_k(t^{1/(k-1)})}$ choices. Specify the \emph{original}
+points at all nonbasis positions using the fiber bound.
+
+There is now at most one completion. Indeed the equation implies
+\[
+                  \sum_i v_{k-1}(z_i)\otimes a(X_i)=0
+\]
+by applying the augmented linear projection to the first $k-1$
+factors only. Applying coordinate functionals dual to the basis
+recovers every missing $a(X_i)$. Thus the logarithm of the count
+is bounded by
+\[
+ 2t+\max_{0\le r\le 2t}
+ \{lr+(2t-r)(m-l+O_k(t^{1/(k-1)}))\}
+       \le mt+O_k(t^{1+1/(k-1)}).
+\]
+Dividing by $2^{2mt}$ proves (1). This estimate is uniform
+even when the ambient dimension is arbitrarily large.
+Finally on an $m$-dimensional coordinate cube the span of all
+$v_k$ has dimension at most $\sum_{j=0}^k\binom mj$. The
+collision probability of two independent $t$-sums is therefore
+at least $2^{-O_k(m^k)}$ by Cauchy--Schwarz. This proves the
+assertion about scale.
+\end{proof}
+
+The two prices balance at every rank. A new independent
+projection costs us the freedom to specify the rest of that
+sample. A dependent projection gives up almost all choices
+for the projection itself. This balance is why we only need
+$k-1$ factors to pay for the dependence, with one more to
+solve for the missing points.
+
+\section{An explicit low-degree question}
+Take $K=\F_{2^{3n}}$, a fixed polynomial basis
+$\alpha_0,\dots,\alpha_{3n-1}$ over $\F_2$, and
+$y=(v,u_1,\ldots,u_{k-1})\in K^k$. Define
+\[
+ F_k(x,y)=(-1)^{\Tr_{K/\F_2}\left(
+ v\left(\sum_{i=0}^n a_i(x)\alpha_i\right)
+ \prod_{j=1}^{k-1}\left(\sum_{i=0}^n a_i(x)u_j^{2^i}\right)
+                         \right)} .                         \tag{2}
+\]
+Here $a_0=1$. Over binary coordinates Frobenius powers are
+linear, so the bit has degree at most $k$ in each side and
+total degree at most $2k$. The coefficients are computable
+in polynomial time at fixed $k$ using deterministic polynomial
+time construction of irreducibles over the fixed prime field
+(Shoup, \emph{New algorithms for finding irreducible polynomials
+over finite fields}, 1990). In particular one parity gate on
+polynomially many ANDs of at most $2k$ inputs suffices.
+
+\begin{prop}\label{seed}
+For fixed real weights $|w_x|\le1$ and $S$ as in
+Theorem~\ref{moment}, with $y$ uniform,
+\[
+ \E_y\left|2^{-m}\sum_{x\in S} w_x F_k(x,y)\right|^{2t}
+ \le 2^{-mt+O_k(t^{1+1/(k-1)})}+(k-1)2^{-2n}.
+                                                               \tag{3}
+\]
+\end{prop}
+\begin{proof}
+Expand the moment. A tuple with nonzero tensor sum gives a
+nonzero polynomial in the $u_j$ as coefficient of $v$ inside
+the trace of the product sign. Indeed the distinct tuples of
+Frobenius powers give distinct monomials, and the first-index
+coefficients combine in the independent basis elements $\alpha_i$.
+The polynomial has total degree at most $(k-1)2^n$. Off its
+zero set the mean over $v$ is zero by the nondegenerate trace
+pairing. The polynomial zero bound over $K$ gives the second
+term, and the preceding count gives the first.
+\end{proof}
+
+\section{From one moment estimate to the Boolean lower bound}
+Use $k=D-1$, $D$ fixed. Write $N=(1+3k)n$ for total length,
+padding with fewer than $1+3k$ ignored bits for other lengths.
+Use $b,A$ from Section 1 of
+\href{depth.pdf}{One Boolean answer after a change of representation},
+with $n$ the length of the first input.
+\begin{theorem}\label{main}
+The menu correlation theorem, exact depth-$D$ lower bound,
+overlap estimates and interactive lower bound of that paper
+hold with $F_k$ in place of $G$ and with $y$ of length $3kn$.
+In particular the size lower bound for ordinary depth-$D$
+unbounded fan-in AND/OR circuits with literal negations is
+$2^{\Omega_D((N\log N/\log\log N)^{1/(D-1)})}$, even under
+separate bijections of the two inputs.
+\end{theorem}
+\begin{proof}
+We detail all changes. The moment estimate there is used
+twice. On a subcube of dimension $1024A\le m\le4096A$
+take $t=\lfloor n/(100m)\rfloor$. Then
+$t/m^{k-1}=O_D(n/A^k)=O_D(1/b)=o(1)$.
+Partial injections with holes cause no difficulty: fill the
+unused positions with distinct previously unused rows \emph{on
+that subcube} of weight zero. There are $2^n$ rows and
+$m\le n$. Absorb each sparse indicator into the weights.
+By (3) and Markov the probability of exceeding $2^{-m/4}$
+is at most
+\[
+    2^{-mt/2+o(mt)}+(k-1)2^{mt/2-2n}\le2^{-n/300}.
+\]
+Thus the same union bound over sparse tests and disjoint
+decomposition give the narrow-test bound. All switching steps
+and the signed restriction use only boundedness and this bound.
+
+For each large fiber use $m=\log|S|\ge24A$ and
+$t=\lfloor n/(2400A)\rfloor$. Again $t=o(m^{k-1})$ uniformly.
+At threshold $2^{-9A}$ the exceptional fraction is bounded by
+\[
+   2^{18At-(1-o(1))mt}+(k-1)2^{18At-2n}\le2^{-n/1500}.
+\]
+This proves the same menu bound. The other arguments use only
+this bound and balance (include the constant test), with
+$2N$ in place of $4n$ for the number of literals.
+\end{proof}
+
+\paragraph{Random polynomials without a seed input.}
+A uniform random polynomial of degree at most $k$ in the data
+bits alone has the same correlation and size conclusions with
+probability $1-2^{-\Omega(n)}$ against a precommitted menu.
+Indeed averaging over independent coefficients annihilates
+every tuple with nonzero tensor sum, since its entries are the
+squarefree monomials up to degree $k$ with repetitions.
+Thus (3) holds even without the second term. The same proof
+uses the coefficients in place of $y$. In particular almost
+every quadratic has the depth-three bound. The menu here must
+be chosen before drawing the polynomial.
+
+\paragraph{Scope.}
+This uses the quantitative sparsification in the companion
+paper and thereby OpenAI's signed restriction lemma of
+23 September 2026. It requires no hypothesis of hardness for
+parity or for explicit finite field operations. At depth three
+the input polynomial has degree four (the top term is nonzero,
+as seen from the two distinct Frobenius powers on a pair of
+distinct nonconstant indices). The argument leaves open a
+fixed power improvement over the square-root exponent. The same ordinary circuit bound for explicit cubics
+is obtained in \href{cubic.pdf}{the parity group construction}
+and \href{ccubic.pdf}{the field syndrome construction}. The
+unrestricted menu conclusion for a cubic remains open. The moment argument alone cannot certify a comparable
+bound for linear slices on arbitrary subsets using this type
+of uniform high moment: a dimension-$m$ affine subspace has
+bias one against a $2^{-m}$ fraction of uniform linear forms.
+\end{document}

@@ -1,0 +1,874 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\setlength{\emergencystretch}{2em}
+\title{A superlinear cost invisible at every cut\\
+\large Explicit code membership, with and without a linear-size implementation}
+\author{Jason Gray mathematics programme}
+\date{15 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For two explicit codes, the full Boolean acceptance matrices are
+identical up to independent row and column permutations across
+every cut of the symbol ports. Even the joint distributions on
+every half of the ports are identical. Yet one test costs linear
+size and the other needs a superlinear number of unrestricted
+Boolean gates. Both codes have half rate, good symbol distance
+and nearly maximal projection entropy on all subsets up to
+half the ports. A second pair consists of genuine MDS codes,
+at a small extra cost for the easier test. The harder codes
+are nonlinear. The size lower bounds use OpenAI's tensor
+volume theorem for distinctness. We give a separate
+redundant binary version with positive relative bit distance.
+Finally we classify exactly which collections of partitions
+can admit equivalent relations under separate relabelings
+of the parts. For any excluded partition a test on arrays
+of words witnesses the failure and can itself be forced
+to have superlinear Boolean cost. We also realize these
+separations while fixing exactly the minimum algebraic degree
+required for any reduction to the easy membership test.
+\end{abstract}
+
+\section{Comparing all preparations}
+Write $n=2k$ for the number of symbol ports and $b$ for
+the number of bits per symbol. The input length is $N=nb$.
+A code of half rate has $2^{kb}$ words. All logs are binary.
+We call two codes cut-equivalent if for each split $J,J^c$
+of the ports there are permutations of the strings on
+$J$ and on $J^c$ whose product maps one code onto the other.
+The permutations may depend on the split. In particular
+for each split the equivalence relation of having the same
+possible continuations, together with the full pattern of
+allowed pairs, agrees up to relabeling. So does every
+two-party communication cost invariant under free local
+computation. These claims include \emph{all} port splits
+at once, with no exceptional inputs. They do not identify
+the labels of a part across different splits.
+
+\begin{theorem}\label{main}
+There is an explicit sequence of pairs of half-rate codes
+$C_0,C_1$, with $n,b\to\infty$, such that
+\begin{enumerate}
+\item $C_0$ is binary linear. Both codes are graphs of
+permutations of $kb$ bits, cut-equivalent, and have
+relative symbol distance bounded away from zero.
+\item For every $J$ with $a=|J|\le k$, the projections
+of their uniform laws are identical and have min-entropy
+at least $(1-o(1))ab$, uniformly in $J$. For $a\le c n$
+with some fixed $c>0$ they are exactly uniform.
+\item The membership test for $C_0$, its forward map and
+its inverse have Boolean circuits of size $O(N)$.
+The membership test for $C_1$, the conjunction of $t$
+independent such tests, and the two directions of its
+permutation on $t$ inputs require size
+\[
+                      \Omega\big(tN(\log N)^\epsilon\big)
+\]
+for some $\epsilon>0$, taking $t=1$ for a single test.
+This holds uniformly for $1\le t\le N^{1-o(1)}$ in
+the specific range below. Gates have arbitrary binary
+truth tables, fan-out and depth are unrestricted, and
+work may be shared across the $t$ copies.
+\end{enumerate}
+\end{theorem}
+
+The sequence index will be $w$, the width parameter of
+the distinctness theorem, with $1\le t\le2^w$ and
+$N=2^w w^{1+o(1)}$. Explicit means uniform polynomial
+time in $N$, both for evaluating membership and for
+constructing the indicated small circuits.
+The construction uses very large symbols. Neither the
+symbol distance nor the cut equivalences refer to cuts
+that split individual symbols.
+
+\begin{theorem}\label{mds}
+Alternatively both codes may be MDS. Thus every choice
+of $k$ ports is an information set, and the minimum
+symbol distance is $k+1$. The easy upper bound becomes
+$O(N\log\log N)$, and the hard lower bounds persist.
+\end{theorem}
+
+In the second version, one code is linear even over a
+common subfield of the symbol alphabet. The other contains
+a switch depending on the data. It would be a substantial
+strengthening to obtain the cost separation with a linear
+hard code.
+
+\section{The input from tensor volume}
+Let $D_w$ be the predicate that $2^w$ words of $2w$ bits
+are all different, $L=2^w\,2w$. We use
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf}{OpenAI, \emph{The matrix multiplication exponent is nine fourths},
+November 24, 2026}, Theorem 2.2, with field $\F_2$.
+It asserts that for some $\sigma>0$ and all sufficiently
+large $w$, a trivalent tensor network giving the product of
+$t$ independent $D_w$ tables has volume greater than
+$tLw^\sigma$ for $1\le t\le2^w$.
+
+A Boolean circuit of size $s$ for this product gives such
+a network of volume $O(s+tL)$. Use at each gate the
+indicator of a correct input-output triple. Split fan-out
+using binary trees of equality tensors, pin the answer to
+one and put a constant-one unary tensor on each unused
+exterior bit. There are at most $2s+1$ argument and output
+uses. For each setting of the input bits the internal values
+are forced before checking the final condition. Thus the
+contraction has the exact Boolean value regardless of
+characteristic. In particular the Boolean cost is
+$\Omega(tLw^\sigma)$. No average-case or approximate
+lower bound is used.
+
+\section{The switch and the exact MDS example}
+Take $k$ even of order $\sqrt{\log_2(w+1)}$ and
+$r=\lceil\log_2(2k)\rceil$. Use a $[2k,k]$ Reed--Solomon
+code over $\F_{2^r}$ in systematic form, evaluated at
+$2k$ distinct points. Choose the first $k$ coordinates
+as the information set. Write $P$ for the invertible
+binary map to the other $k$ coordinates on this slice.
+A field presentation and the matrix are computed by
+exhaustive search for an irreducible polynomial and
+ordinary interpolation. The map and its inverse have
+Boolean size $O(k^2r^2)$ by direct linear evaluation.
+
+Use $m=\lceil L/(kr)\rceil$ independent slices for
+the active data $x$ of length $mkr$, and one more for
+a payload $p$ of length $kr$. Write $Q$ for the map
+from the systematic to the other half on the $m$ slices.
+Order bits consistently within each port. Put
+$h(x)=D_w(x_1,\ldots,x_L)$. Choose a nonzero binary unit
+vector $u$ on the nonsystematic half of the payload slice.
+The two maps are
+\[
+             (x,p)\longmapsto
+        (Qx,\ Pp+i\,u\,h(x)),\qquad i=0,1 .
+\]
+Both are permutations. Any $k$ ports recover the active
+data $x$, and can then undo the switch on their payload
+symbols before recovering $p$. Thus both codes are MDS,
+since there are as many messages as projections on those
+ports. In particular the two uniform laws are identical
+on every such projection and all smaller ones. The hard
+map is nonlinear since distinctness is neither constant
+nor affine, for example by fixing all but two words to
+distinct constants. Let one remaining word vary over
+$\{a,b'\}$ and the other over $\{a,c\}$, with $a,b',c$
+distinct fresh values. The four settings give odd parity
+of the answers.
+
+Here $N=2k(m+1)r$ and $kr=O(\log\log N)$, so the
+easy cost $O((m+1)k^2r^2)$ is $O(N\log\log N)$.
+
+The hard test on
+\[
+                       (x,0;\ Qx,u)
+\]
+is exactly $D_w$ when the unused active bits are fixed
+to zero. Preparing these inputs costs $O(Nkr)$ per copy.
+Computing the hard permutation in either direction and
+comparing bits would compute membership at additional
+linear cost. The input from Section 2 proves all the
+asserted lower bounds for this version, since
+$Nkr=o(Lw^\sigma)$. For trivalent volume itself the same
+reduction works by contracting the small input-wiring
+networks with the exterior bits. When an input bit is
+needed twice, use equality to keep a single named exterior
+bit.
+
+\paragraph{What the cuts see.}
+Here is an explicit recoding, valid also with any additional
+independent unmodified slices. Across a given cut designate
+one side of at least $k$ ports as large. It knows $x$.
+Choose a payload codeword $v$ agreeing with the full
+shift $e=(0,u)$ on the small side by interpolation.
+Then $e+v$ is supported on the large side. At that side
+alone translate the payload bits by $(e+v)h(x)$, leaving
+all active data and extra slices unchanged. This is an
+involution on the entire large-side alphabet if $x$ is
+computed from any fixed $k$ of its ports. It maps the
+easy code onto the hard one since the extra $vh(x)$ is
+a codeword. This proves cut equivalence with the smaller
+side held \emph{pointwise} fixed. It works for every smaller choice of the small side
+by leaving the newly available ports untouched.
+
+
+\section{A linear-cost supply of almost full ranks}
+We construct the filler slices for the linear-size version.
+Only elementary random linear constructions are needed.
+All random choices in this section can ultimately be
+enumerated deterministically. Size counts XOR gates, each
+a legal binary Boolean gate.
+
+\begin{lemma}
+For every $\ell$ there is an injective linear map
+$E:\F_2^\ell\to\F_2^{2\ell}$ of size $O(\ell)$ whose
+nonzero images have weight at least $\delta\ell$ for
+an absolute $\delta>0$.
+\end{lemma}
+\begin{proof}
+Here are details to make the construction self-contained.
+Use induction with $\ell'=\lfloor\ell/4\rfloor$.
+First choose a map $B$ to $\ell'$ bits by sending each
+input bit to six independent uniform positions and summing
+at each position, with repetitions counted. There is a
+choice killing no nonzero input of weight $j\le\delta\ell$.
+Indeed if such an input vanishes, the $6j$ incidences
+occupy at most $3j$ positions. For $\ell$ sufficiently
+large and $\delta$ sufficiently small the union bound
+over these events is at most
+\[
+    \sum_{1\le j\le\delta\ell}
+       \binom{\ell}{j}\binom{\ell'}{3j}
+               (3j/\ell')^{6j}
+       \le\sum_{j\le\delta\ell,\ j\ge1}
+                    [C(j/\ell)^2]^j<1
+\]
+by the binomial bound and small fixed $\delta$.
+
+Encode $Bx$ recursively as $z\in\F_2^{2\ell'}$.
+For each of $\ell$ new output positions take the parity
+of $d$ independent samples, each zero with probability
+one half and otherwise a uniform position of $z$.
+At weight at least $\delta\ell'$ the probability of
+one is at least $(1-(1-\delta/2)^d)/2\ge 0.45$ for a
+large constant $d$. The probability of fewer than
+$\delta\ell$ ones is at most
+$2^{H_2(\delta)\ell}0.55^\ell$, by summing pattern
+probabilities, with $H_2$ binary entropy. Decrease $\delta$
+before choosing $d$ so that a union bound over at most
+$2^{\ell'}$ possible recursive encodings succeeds.
+Output $x$ and these $\ell$ new bits. Large inputs already
+meet the distance target, and small nonzero inputs give
+nonzero $Bx$. The two auxiliary maps cost $O(\ell)$
+besides the recursive call. The induction begins below
+a fixed threshold with the identity followed by zeros,
+taking $\delta$ small enough that $\delta\ell\le1$
+there. The first union bound needs only $\ell\ge20$ to
+use $\ell'\ge\ell/5$.
+\end{proof}
+
+\begin{lemma}\label{hash}
+There are linear maps $A_s$ on $\ell$ bits indexed
+by $O(\ell)$ independent fair bits $s$ such that
+$A_s x$ is uniform for each nonzero $x$. Each map has
+size $O(\ell)$, even if the seed is a variable input
+and binary products are permitted.
+\end{lemma}
+\begin{proof}
+Take $O(\ell)$ ordered pairs of positions in an encoded
+word of length $2\ell$ such that for every nonzero $x,y$
+some pair has a one in $Ex$ at its first position and
+a one in $Ey$ at its second. Independent uniform pairs
+have failure probability at most
+$2^{2\ell}(1-\delta^2/4)^{\#\text{pairs}}$.
+Let $E_1,E_2$ be the encoder read at the respective
+lists of positions. Take
+\[
+                     A_s=E_2^\top\operatorname{diag}(s) E_1.
+\]
+Every nonzero character $y$ tests a nonempty parity of
+the seed, proving uniformity. Transposition costs linear
+size by running the addition circuit backwards, accumulating
+at each wire the sum of the contributions of its uses.
+The number of contributions is bounded by the original
+wire count including output taps.
+\end{proof}
+
+\begin{lemma}\label{shear}
+For every sufficiently large even $k$ there is a finite list
+of binary invertible $k$-by-$k$ matrices $T$ with the
+following properties.
+\begin{enumerate}
+\item Evaluation and inversion cost $O(k)$ per matrix.
+The list has $2^{O(k)}$ members counting multiplicities.
+\item The graph code $G_T=(x,Tx)$ and its dual both
+have distance $\ge c n$, $n=2k$, for one absolute $c>0$.
+\item For every $J\subseteq[n]$ with $a\le k$ positions,
+the mean loss in dimension from $a$ on projecting $G_T$
+onto $J$ is $O(1)$, and is zero if $a<c n$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Take even $k=2\ell$. On two $\ell$-bit halves apply four
+independent shears, successively replacing the first,
+second, first and second halves by adding $A_s$ of the other
+half with fresh seed each time. For nonzero starting input
+any particular final pair has probability at most $2^{1-k}$.
+To see this let $Q_0=2^\ell$. After the first step the
+first half is zero with probability at most $1/Q_0$
+since it is either uniform or fixed nonzero. Thus after
+the second step each second-half value has probability
+at most $2/Q_0$. After the third, the first half is uniform
+conditional on each nonzero second half. At zero second
+half it remains nonzero and each prescribed pair then
+has probability at most $1/Q_0^2$ if the initial second
+half was nonzero, and at most $1/Q_0$ otherwise.
+Consequently the first half has each mass at most
+$2/Q_0$. The last shear gives the claimed bound when
+this first half is nonzero. When it is zero the third
+step already gives the bound for each nonzero second
+half. Zero input is the only preimage of zero.
+The transpose has the same bound since the transposes
+of the maps in Lemma~\ref{hash} obey its uniformity
+property by the same character argument, and reversing
+the order and transposing leaves the pattern of shears
+unchanged.
+
+For the graph or its dual (the graph of the transpose
+with sides swapped), each nonzero word has inclusion
+probability at most $2^{1-k}$. The probability either
+distance fails is at most $2^{2-k}2^{nH_2(c)}=o(1)$
+for small $c$. Keep exactly the successful seeds.
+For any set $J$ the projection rank loss equals the
+dimension of the dual subcode supported on $J$.
+The mean number of its nonzero words among the retained
+seeds is at most $2^{a+1-k}/(1-o(1))$. This bounds the
+mean dimension, and distance gives the zero assertion.
+\end{proof}
+
+\section{Linear cost and the surviving obstruction}
+Use the construction of Section 3 with $k$ an even
+integer of order $\sqrt{\log_2(w+1)}$ and add an
+independent filler on the same ports. Repeat the entire
+list of Lemma~\ref{shear} in parallel bit slices, with
+enough repetitions that the number $f$ of these slices
+is at least $(m+1)r\cdot kr$ and less than this number
+plus one list length. The symbol size is now
+$b=(m+1)r+f$ and $N=2kb=\Theta(Lkr)$. The easy circuit
+size, in either direction and for membership, is
+$O(k f+(m+1)k^2r^2)=O(N)$. The list and all auxiliary
+maps can be built by brute-force search over circuits
+or over the indicated sparse choices, in time
+$2^{O(k\log(k+1))}$ times polynomial in $N$.
+The fixed constants can be taken from the elementary
+union bounds. This proves uniform polynomial-time
+explicitness. The hard lower bound follows by setting
+the fillers to zero in the earlier reduction, with
+$\epsilon=\sigma/2$ for all sufficiently large $w$.
+
+If two words differ in any active slice or in any
+filler, then that slice supplies symbol distance
+at least $\min(k+1,cn)$. If they differ only through
+the payload, the switch is fixed and the payload
+distance is $k+1$. The active and payload projections
+on $a\le k$ ports are jointly uniform, since even
+conditional on all active data the payload projection
+is uniform. The filler projections are independent
+uniform distributions on their linear images, losing
+aggregate dimension $O(f)$ by the lemma and zero for
+$a<cn$. Thus the fractional loss is $O(1/n)$ uniformly
+when nonzero, completing Theorem~\ref{main}.
+
+\paragraph{What cannot be charged by cut data.}
+For every bipartition the full acceptance relation
+is preserved even with one side fixed. For more than
+two parts the maximum size of a Cartesian product
+inside the code is also identical. Indeed, changing one part of such a
+product cannot change the active data if that part
+has at most $k$ ports. If all parts
+have at most $k$ ports the same is true of the payload
+once the active data are fixed. The maximum is then
+just that for the filler. If some part has more than
+$k$ ports, apply the large-side recoding above to
+this part only. It preserves products in both directions.
+Thus the usual product-size obstruction survives
+unchanged, including in the exact MDS example.
+
+For the easy code at any split $a\le k$, the maximum
+product size divided by code size is
+$2^{-\lambda}$, where $\lambda$ is the sum of the two
+projection dimensions minus $kb$ by linearity.
+In applying Lemma~\ref{shear} to the larger side, its
+loss from full dimension is the dimension of the
+primal subcode supported on the smaller side and
+obeys exactly the same estimate. Hence
+$\lambda=(1-o(1))ab$ uniformly. In particular the
+simultaneous separator laws of
+\href{../necessary-relations/circuits.pdf}{How many uses must
+meet at the same signal?}, Section 3, in the exact testing
+case follow on both codes with the same leading constant
+by the same tag count and union bound, since $b\gg\log n$.
+Even a task with a linear-size implementation forces
+this much simultaneous separation on typical words.
+
+Conversely, for the pair from Theorem~\ref{main}, any
+two Boolean circuits on the two parts that translate
+the hard membership question into the easy one on all
+inputs must have combined cost
+$\Omega(N(\log N)^\epsilon)$. This follows by composition,
+even without injectivity or the requirement that the
+translators only read their own parts. For the specific
+$D_w$-based translation we can use only the large side, with cost at most the Boolean size of $D_w$ plus
+$O(N)$ by interpolation and XOR. Thus free recoding
+at every split has hidden the charged operation itself.
+
+
+\section{Bit distance and a necessary qualification}
+For binary distance there is a simple explicit modification,
+using as additional input the classical asymptotically good
+binary codes with linear-size Boolean encoders of Spielman
+(\emph{Linear-time encodable and decodable error-correcting
+codes}, IEEE Transactions on Information Theory 42, 1996).
+Use an encoder of length $O(b)$ and distance $\Omega(b)$
+for each $b$-bit symbol separately and include the symbol
+itself as a systematic prefix. As usual one may shorten
+a larger block by fixing zero padding if needed when
+working with geometrically spaced block lengths.
+
+The new length is $\Theta(N)$, the rate is bounded below,
+and a change at $\Omega(n)$ ports forces bit distance
+$\Omega(N)$. To recognize the new code, re-encode the
+prefixes, compare all bits and apply the old test. To
+recover the old test, encode each of its inputs first.
+Both reductions cost $O(N)$, so the same separation
+holds. The cut isomorphisms lift by conjugation on
+strings of valid encodings at the large side and by
+identity elsewhere. Small projections still have
+identical distributions. Here a port includes all the
+bits of one encoded symbol.
+
+Alternatively one can keep the rate exactly one half
+at the expense of a nonuniform selection in this last
+step. In both codes of Theorem~\ref{main} all pair
+differences belong to the union of the linear code
+and its translate by the fixed payload shift. Use
+independent random invertible linear maps on the $b$
+bits of each port, with $b$ even by taking a suitable
+multiple of slices or duplicating the construction.
+Use the four-shear distribution before discarding seeds
+in Lemma~\ref{shear} with $k$ there replaced by $b$.
+A nonzero vector at a port then has point probabilities
+at most $2^{1-b}$. For any fixed set of $a$ ports the
+number of possible differences supported there is
+at most
+\[
+               2^{1+\max(0,a-k)b+O(b)} .
+\]
+Indeed the dimension of the shortened linear code is
+the dimension lost upon projection to the complement,
+and the translate contributes at most the same number.
+By the projection estimates the displayed bound follows
+for both small and large complements. Consider only
+actual nonzero differences, so $a\ge c'n$ for a
+constant $c'>0$. The probability some such difference
+has bit weight at most $\gamma N$ is bounded by
+\[
+ \sum_{a\ge c'n}\binom na
+      2^{1+\max(0,a-k)b+O(b)}
+           2^{(1-b)a} 2^{N H_2(\gamma)}=o(1)
+\]
+for sufficiently small constant $\gamma>0$.
+Fix successful maps and use the same maps on both codes.
+If duplicating to make $b$ even use two easy copies in
+the easy code and one hard and one easy copy in the
+hard code, so the single shift description persists.
+Both directions of all port maps together cost $O(N)$.
+This variant preserves cut equivalence and the
+permutation structure. The existence proof for these
+additional port maps does not supply uniform selection.
+
+In all variants only the costs of the new circuits and
+reductions are at issue. The superlinear lower bound
+comes from distinctness. No general transfer from
+symbol cut profiles to total Boolean size, no lower
+bound for a hard linear code, and no superpolynomial
+lower bound is asserted.
+
+\section{An obstruction first appearing at any prescribed arity}
+A partition into $p$ parts permits arbitrary relabeling of
+the joint alphabet \emph{in each part}. Two relations are
+equivalent there if such a product of permutations carries
+one onto the other. A $p$-corner is an array of full inputs
+$z_\alpha$ indexed by $\alpha\in\{0,1\}^p$ with the property
+that throughout part $i$ the input does not depend on
+$\alpha_i$. A broken corner has all entries except
+$z_{\mathbf 1}$ accepted, and this last entry rejected.
+We charge the Boolean cost of testing this property on
+an arbitrary input array, including checking the
+independences just stated.
+
+A binary linear code has no broken corners. In each part
+all entries occur in equal pairs, so the bitwise XOR of
+the array is zero and membership of the last entry follows.
+The same conclusion holds after arbitrary independent
+relabeling of the parts since the equalities are preserved.
+Thus this is an intrinsic obstruction, with no designated
+group law required on the observed alphabets.
+
+\begin{theorem}\label{arity}
+Fix $p\ge3$. In Theorem~\ref{main} one may require
+equivalence for \emph{every} partition into fewer than
+$p$ parts, even by modifying just one part. At a
+partition into $p$ equal parts there are broken corners.
+Testing for one has Boolean cost
+$\Omega(t\,2^p N(\log(2^p N))^\epsilon)$ for the
+conjunction of $t$ independent arrays in the same range.
+The easy code has none. Here each individual map is a bijection between
+two fixed halves of the individual bits, possibly splitting
+ports between halves. Equivalence is always on whole ports. At $p=3$ the same conclusions
+hold in the exact MDS variant.
+\end{theorem}
+\begin{proof}
+Take $n$ a multiple of $p(p-1)$ and four, still of order
+$\sqrt{\log_2(w+1)}$, and $K=n/(p-1)$. Use pairs of
+Reed--Solomon slices with dimensions $K$ and $n-K$ over
+a field of $r=\lceil\log_2 n\rceil$ bits. The first slice
+carries active data and the second carries auxiliary data.
+These pairs have rate one half. Take the first $K$ ports
+as systematic for the active slice and the complementary
+ports as systematic for the auxiliary slice. This is a
+partition into two equal bit sets across all paired
+slices. To see that the resulting relation can be a
+permutation one must also be able to reconstruct from
+the opposite bit set. For unequal dimensions, swapping
+the complementary sets as such would leave only $K$
+symbols for the $(n-K)$-dimensional auxiliary data.
+We resolve this issue below by a fixed linear change of
+coordinates \emph{inside each port}.
+
+Use $m'=\lceil L/(Kr)\rceil+p$ pairs. Reserve the last
+$p$ active slices for independent controls. In control
+slice $i$, some nonzero codeword $v_i$ vanishes on
+the $i$th part of the equal $p$-partition, since
+$n/p<K$. Use a binary functional $\alpha_i$ of that
+slice taking value one at $v_i$. Let $x$ consist of
+$L$ data bits from the other active slices. Pick a
+single auxiliary slice and a unit bit $e$ supported
+at a nonsystematic port there. The easy code is the
+direct product, and the hard code translates this
+auxiliary slice by
+\[
+                         e\,D_w(x)\prod_i\alpha_i .
+\]
+The shift bit lies outside the auxiliary code by distance.
+Every partition into fewer than $p$ parts has a part of
+size at least $K$, which knows all active data. Just
+as in Section 3, one can realize the translation by
+acting on this part alone, since at most $n-K$ other
+ports remain. The shift is a coset translation and does
+not change the smaller-side marginal. On a projection
+to $a\le n/2$ ports, the auxiliary projections remain
+jointly uniform independent of the active inputs.
+
+On the specified equal partition take the array of easy words
+with data $x$, control slices $\alpha_i v_i$ and zero
+auxiliary data. The corner equalities hold. The final
+entry is rejected exactly when $D_w(x)=1$. This gives
+a reduction using only linear wiring and slice evaluations.
+For the membership reduction only, toggle $e$ in the
+final entry. That entry is now accepted exactly for
+$D_w(x)=1$, preserving conjunctions. Keep the original
+array unchanged for testing broken corners.
+
+For the linear-size version add the filler of Section 5
+as before with $f$ at least $2m'nr$ and less than this
+plus one list length. Set those bits to zero on the
+test array. We have $N=n(2m'r+f)=O(Lpnr)$, and all
+easy costs are $O(N)$. The active and auxiliary slice
+pairs together have distance at least $K+1$ in symbols
+as soon as their messages differ: a change in the
+active data or controls already changes enough positions,
+and with those fixed the shift is unchanged.
+For $a\le n/2$ the possible projection loss on those
+slices is bounded by $2m'ra=o(ab)$. For $p=3$ omit
+the filler for the exact MDS version with the same
+cost as in Section 3. The corner reduction uses at
+most $O(2^pN)$ work per array in the linear-size version
+and $O(2^pNnr)$ without the filler. These costs are
+$o(Lw^\sigma)$, proving the asserted bounds.
+
+Here is an explicit realization of the two information
+sets, which also preserves the corner witness.
+
+
+Write $a_j,b_j$ for the active and auxiliary symbols at
+port $j$ of a pair. Use the following observed pair
+(first half, second half) there:
+\[
+    \begin{cases}
+      (a_j,b_j),& j\le K,\\
+      (b_j,a_j+b_j),& K<j\le n-K,\\
+      (b_j,a_j),& j>n-K .
+    \end{cases}
+\]
+This is an invertible binary linear recoding within each
+port, used on both codes. Either half alone recovers all
+active data from its $K$ clean observations, then the
+auxiliary data by subtracting any active contributions
+and undoing the known shift on the $n-K$ observations.
+Thus the relation is the graph of a permutation.
+For the filler use its usual systematic partition.
+The easy permutation and inverse still have linear-size
+circuits with the filler. The coding change preserves
+distance, cut equivalences, projected entropy and all
+corner equalities.
+\end{proof}
+
+The proof also works for $p$ growing with $w$, for instance
+$3\le p\le(\log_2(w+1))^{1/5}$, keeping $n$ of the
+stated order by rounding to the required multiple.
+The relative symbol distance then has order $1/p$ since
+changing only the auxiliary slice can attain its
+distance $K+1$. Exact uniformity of projections is then
+guaranteed up to $a<\min(K,cn)$, with the same vanishing
+fractional loss beyond this up to half the ports.
+The reductions are still within the
+claimed bounds since $2^ppnr=w^{o(1)}$. The loss in
+distance is necessary up to constants for an equivalence
+that changes just one part of a partition into many
+approximately equal parts when it can be imposed on
+two disjoint such parts. To see the latter qualification
+directly, take an easy word outside the hard code.
+If it can be repaired to a hard word on either of two
+disjoint sets each of size at most $K$, the repairs must
+be distinct and have distance at most $2K$. In this
+construction \emph{any} $K$ ports suffice.
+
+\section{Which collections of cuts can agree?}
+There is an exact classification when the distance
+requirement is dropped. Take $n$ ports, and a collection
+$\mathcal F$ of partitions of the ports. If two
+relations are equivalent for a partition, they are
+equivalent for every coarsening, since one can perform
+all the old relabelings jointly inside each new part.
+Equal cardinality ensures equivalence for the one-part
+partition.
+
+\begin{theorem}\label{classify}
+For every collection $\mathcal F$ closed under
+coarsening and containing the one-part partition,
+there are two binary relations of equal cardinality
+whose set of equivalence partitions is \emph{exactly}
+$\mathcal F$. The easy relation is linear. For every
+excluded partition, broken corners distinguish them.
+One can further require linear Boolean size for
+membership in the easy relation and
+$\Omega(tN(\log N)^\epsilon)$ for conjunctions of
+$t$ independent hard membership tests. On each
+excluded partition with $p$ parts the corresponding
+hard broken-corner test has cost
+$\Omega(t\,2^p N(\log(2^p N))^\epsilon)$ for the
+same conjunctions. These claims hold with the same
+range of $t$ and some absolute $\epsilon>0$.
+\end{theorem}
+\begin{proof}
+Place identical copies of the $L$ bits $x$ in every
+port. Only if all partitions are allowed, put an extra bit
+in port one required to be zero for
+the easy relation and $D_w(x)$ for the hard one.
+This additional condition can be translated within
+any part containing port one. The same data bits are
+used for all the following channels.
+
+For every excluded partition $P$ make one channel.
+Use controls $a_i$, one per class $i$ of $P$. Write
+a copy of $a_i$ at each port outside class $i$.
+Require agreement of copies. Every class has at
+least one outside port. For every unordered pair
+of ports belonging to different $P$-classes use
+one bit $b_e$, writing it at both endpoints and
+requiring agreement. Finally impose
+\[
+      \sum_e b_e=0\quad\text{in the easy relation},\qquad
+      \sum_e b_e=D_w(x)\prod_i a_i
+                    \quad\text{in the hard relation}
+\]
+in binary arithmetic. Use separate channel coordinates.
+One can pad every port to equal length with forced
+zeros. There is always a crossing pair in each
+channel. Thus the two relations have the same number
+of legal words.
+
+Let $Q\in\mathcal F$. For each channel $P$, the
+partition $Q$ cannot refine $P$. Hence some part of
+$Q$ contains an entire pair crossing $P$-classes.
+Within this part all the $a_i$ can be read, and so
+can $x$. Toggle both copies of the chosen pair's
+bit by the specified right hand side. Use predetermined
+copies for all readings even on inconsistent strings,
+and perform the adjustment on port one if applicable.
+The resulting transformations are involutions on the
+alphabets of the $Q$-parts and carry the easy relation
+onto the hard one.
+
+Conversely for $P\notin\mathcal F$ of arity $p$, use
+the array with $x$ fixed, all pair bits zero, all
+other channels zero, and $a_i=\alpha_i$ in channel
+$P$. The extra bit condition is absent here.
+Every part omits its own varying bit. The array
+is a broken corner exactly for $D_w(x)=1$. This gives
+the required obstruction even to nonlinear permutations
+of entire joint alphabets. For membership use just the final entry,
+changing both copies of a single designated pair
+bit in the active channel to one. This gives exactly
+$D_w$. This last choice preserves the direct-product
+reduction for conjunctions. When there are no forbidden
+partitions use the extra bit fixed to one.
+
+For fixed $n$ all auxiliary data outside the copies of
+$x$ have bounded length. More uniformly one may take
+$n\le(\log_2(w+1))^{1/2}$ and supply $\mathcal F$
+as a list. Even with padding these auxiliary lengths
+are at most $n^{O(n)}=w^{o(1)}$.
+Now $N=O(nL)$ and $2^nN=L w^{o(1)}$.
+The reductions use copying, constants and equality
+at linear cost in their respective array lengths.
+Membership in the easy relation uses just
+linear checks of total linear length. Apply Section 2
+as before. For fixed $n$ one may also separately apply the
+inner encoding of Section 6 to each port to get positive
+rate and relative bit distance. Allowed equivalences lift to
+valid strings. The linear constraints on the easy words hold
+on the decoded strings, so they still imply the corner
+condition: when all but the last entry are valid, every
+port of the last entry already appeared elsewhere. The
+hard corner reduction just encodes each port.
+\end{proof}
+
+For any fixed partition lattice the construction prescribes
+the entire pattern of agreements together. It also supplies
+a reason to distinguish comparison of all preparations one
+at a time from comparison under simultaneous use. Relabelings
+available for every bipartition may fail to agree even on
+three parts. In the quantitative version the discrepancy
+itself, tested by the compatible arrays of inputs above,
+has superlinear cost. The construction encodes
+distinctness deliberately. Its guarantee concerns what can
+be hidden from observations of the relations. The lower
+bound for the source predicate is the external input.
+
+\section{Exact degree of the required transformation}
+
+The same phenomena occur with switches of degree only
+$O(\log N/\log\log N)$. In particular, in the MDS example
+the hard permutation and its inverse can each have the
+form of a linear map plus a single Boolean polynomial times
+a fixed vector. Even the least degree of a transformation
+between the membership tests can be computed exactly.
+
+For a relation $R$ on a binary cube define $d(R)$ to be the
+least $d$ such that $R$ is the common zero set of any family
+of Boolean polynomials of degree at most $d$. Polynomials
+are over $\F_2$ with each variable idempotent. This is
+different from the degree of the one-bit membership indicator.
+A map $T$ has degree the maximum of its coordinate degrees.
+
+\begin{corollary}\label{degree}
+In Sections 3, 5, 7 and 8, before any redundant inner
+encoding, there are alternative examples with all the
+stated separations and with the following exact property.
+Write $C_0,C_1$ for the easy and hard relations. Let $q=0$
+for Sections 3 and 5, $q=p$ for Section 7 and $q$ the
+largest arity of an excluded partition in Section 8
+(or zero if none). There is an integer
+$D=\Theta(\log N/\log\log N)$ such that
+\[
+ d(C_1)=D+q
+       =\min\{\deg T : T^{-1}(C_0)=C_1\}.
+\]
+Every partition for which we supplied an equivalence admits
+a product of involutions attaining this minimum.
+The lower bounds on size of conjunctions hold even for
+$1\le t\le 2^{(\log N)^{1+\eta}}$ for some $\eta>0$.
+\end{corollary}
+
+\begin{proof}
+We use Theorem 1.1 over $\F_3$ of
+\href{interaction.pdf}{\emph{The cost of an interaction
+after arbitrary masking}} and adapt its Section 3
+construction. In its notation put $M=2^h$. For some
+$\sigma',\delta'>0$ the product on $t$ lists of the
+tests that the $M$ addresses $J$ are a permutation and
+that $z_i=y_{j_i}$ for all $i$, with $h$-bit payloads,
+takes trivalent volume $\Omega(tMh^{1+\sigma'})$ for
+$1\le t\le 2^{h^{1+\delta'}}$.
+This is the only further lower-bound input.
+
+Fix a positive rational $\theta<\sigma'$. For large $h$
+split an $h$-bit address into $d=\lceil h/\lfloor
+\theta\log h\rfloor\rceil$ chunks of at most
+$\lfloor\theta\log h\rfloor$ bits each. Let $j[l]$
+denote chunk $l$ of $j$. Use the following switch on a
+single list of data, with $D=d+2$:
+\[
+ H(u,X,Y,c)=
+   \sum_{i,j=0}^{M-1}\sum_{a=1}^{h}
+       X_{i,a}Y_{j,a}\prod_{l=1}^d u_{i,l,j[l]}
+           + \prod_{r=1}^{D}c_r .
+\]
+Each chunk at each site has one variable for each possible
+chunk value. These are free Boolean inputs in the code.
+The switch is nonzero homogeneous of degree $D$.
+Its length $L$ lies between $Mh$ and $O(Mh^{1+\theta})$.
+
+Here is why \emph{conjunctions} of independent switches
+still have high size. On each list supply the chunk indicators
+of $J$ to $u$, pin $c_2,\ldots,c_D$ to one, and vary $c_1$.
+Preparing all indicators costs $O(tMh^{1+\theta})$ gates
+by expanding prefix indicators successively. The switch
+becomes $X\cdot P_J Y+c_1$ in $\F_2$, where $(P_JY)_i=Y_{j_i}$.
+Regard a circuit for the conjunction as a network over
+$\F_3$ as in Section 2. Contract each list's $c_1$ wire
+with the weights $(-1,1)$. For a bit $f$, the weighted
+sum of $f\mathbin{\mathrm{XOR}}c_1$ is $(-1)^f$.
+Consequently the resulting table is
+$\prod_s (-1)^{X_s\cdot P_{J_s}Y_s}$, indexed by lists $s$,
+even if the original circuit mixed all the lists.
+Multiply by $\prod_s(-1)^{X_s\cdot z_s}$ and sum over all
+$X_s$, normalizing by $2^{-tMh}$ in $\F_3$. Character
+orthogonality gives the simultaneous equality test
+$G=[z_s=P_{J_s}Y_s\text{ for every }s]$.
+
+To enforce permutation addresses, use a second copy of
+$G$, sum over its $z$ and over $Y$ supported on the first
+bit of each word, with sign $(-1)^{\sum(Y_{s,i,1}+z_{s,i,1})}$
+and normalization $2^{-tM}$. The sum in the exponent runs
+over all $s,i$. Summing over $z$ leaves a character with
+coefficients one plus the address multiplicities modulo
+two. Its average is one exactly when every multiplicity
+is odd, hence one at every address since there are $M$
+slots. Multiply this second contraction by the first $G$.
+All signs are local, all normalizations exist in $\F_3$,
+and these extra operations cost $O(tMh)$ volume besides
+the two copies. The quoted theorem therefore forces
+$\Omega(tMh^{1+\sigma'})$ gates for the conjunction.
+
+Replace $D_w$ by $H$ and take $w=h$ in the choices of port
+counts, now using the length $L$ just defined. In every
+construction $N=Lh^{o(1)}$ and $\log N\sim h$, with the
+same estimates for array lengths including $2^p$ factors.
+All preparation costs per list are $Lh^{o(1)}$.
+Thus the claimed superlinear exponents survive, for instance
+with $\epsilon=(\sigma'-\theta)/2$ and $\eta=\delta'/2$.
+The translations are linear operations plus the value of
+$H$ times at most $q$ linear controls, giving the asserted
+degree upper bound. In Sections 3 and 5 the inverse
+permutation first uses $Q^{-1}$ on the observed active
+data and then subtracts the switch through $P^{-1}$,
+giving the same single nonlinear direction property.
+Since $C_0$ is linear, pulling back its equations shows
+$d(C_1)\le\deg T$ for every $T$ in the statement.
+
+Finally take the linear family of easy words with arbitrary
+switch data, zero payload, no filler variation and, where
+applicable, one independently variable bit for each of
+the $q$ controls. For Section 7 use the directions $v_i$.
+For Section 8 use just a channel of largest excluded arity
+and zero out the others, or set the extra bit to zero
+when there is no excluded partition. On this family hard
+membership is exactly vanishing of $H$ times those $q$
+bits. Thus it holds on every parameter string of weight
+less than $D+q$, but fails somewhere. A polynomial of
+degree less than $D+q$ vanishing on all those strings
+vanishes identically, by recovering each multilinear
+coefficient from values on subsets of its support.
+Restriction to the linear family cannot increase degree.
+No family of equations of lower degree can therefore
+define $C_1$. This proves both equalities.
+\end{proof}
+\end{document}

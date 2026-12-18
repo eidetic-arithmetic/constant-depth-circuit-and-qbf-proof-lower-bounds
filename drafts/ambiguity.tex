@@ -1,0 +1,245 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\pr}{\mathbb P}
+\setlength{\emergencystretch}{2em}
+\title{A linear verifier must sometimes admit many witnesses\\
+\large Unrestricted Boolean size, divisibility and the cost of choosing evidence}
+\author{Jason Gray mathematics programme}
+\date{15 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+There is a linear-size bounded-occurrence 3-CNF whose projection
+cannot be preserved with few extensions at linear cost, even by
+an arbitrary Boolean circuit with an entirely new witness space.
+For every fixed prime $p$, any linear-size verifier has a positive
+fiber divisible by a power of $p$ of polylogarithmic size.
+We prove a general inequality relating the number of witnesses
+to the minimum tensor volume of the support. The cost of passing
+from multiplicity to support is optimal in a precise oracle model.
+A variant charges redundant representations of one common state.
+The lower bound input is OpenAI's list distinctness theorem.
+\end{abstract}
+
+\section{The cost of forgetting how many}
+Fix a prime $p$. For a Boolean predicate $f$ on $N$ bits, write
+$v_p(f)$ for the minimum volume of a trivalent tensor network
+over $\F_p$ realizing $f$. Binary wires carry indices. Multiply
+the vertex tables and sum over all internal wire indices, counting
+vertices and wires including external ones. For a Boolean circuit
+$V(x,w)$ let $k_x$ be the integer number of strings $w$ making it
+accept. Suppose $f(x)=[k_x>0]$. Gates have arbitrary binary truth
+tables, fan-out is free, and there are $s$ gates. We may assume
+all witness inputs are read: ignoring an unused bit divides all
+multiplicities by two, preserving support, and divisibility of
+the new positive counts implies divisibility of the original
+ones. For the divisibility argument with such bits omitted this
+last implication is all we need. There are at most $2s+1$
+used witness bits.
+
+\begin{theorem}\label{support}
+Let $q=p^d$ with $d\ge1$. If no positive $k_x$ is a multiple of
+$q$, then
+\[
+                      v_p(f)\le C_p q(s+N+1).
+\]
+In particular if $A$ is the maximum number of witnesses on any
+input and $A\ge1$, then $A(s+N+1)=\Omega_p(v_p(f))$.
+\end{theorem}
+\begin{proof}
+For $r\ge1$ take $r$ copies of $V$ with the same $x$. Require
+all outputs to be one and require the witness strings in strict
+lexicographic order. Sum out these strings. Each choice of $r$
+distinct accepting witnesses contributes exactly once. The tensor
+is $\binom{k_x}{r}\bmod p$ and costs $O(r(s+N+1))$: adjacent
+comparisons have linear size in the witness width, gates use
+their truth-table indicators, and binary trees of ternary
+equalities suffice at fan-out since the sum of all fan-ins is
+linear. Internal gate assignments are unique. Here $k_x$ can be
+the count after deletion of unused bits.
+
+For $r=p^j$ this tensor gives the $j$-th base-$p$ digit $b_j$
+of the count. Indeed, in $\F_p[T]$,
+$(1+T)^{k_x}=\prod_j(1+T^{p^j})^{b_j}$, and the lower factors
+cannot supply total degree $p^j$. Consequently
+\[
+                  1-\prod_{j=0}^{d-1}(1-b_j^{p-1})
+\]
+is the desired support. Products use independent internal indices
+and shared exterior inputs. To subtract a network from one,
+broadcast a binary switch to all vertices and sum over it.
+In the inactive branch force all internal wires to zero while
+leaving exterior bits unrestricted, with unit weight. This
+preserves bounded arity up to a constant: an extra selector at a
+ternary table can be implemented by local Boolean indicators
+for each of the finitely many entries and a unary weight on
+each indicator (weight one when false, the entry when true).
+Thus each operation has linear overhead in the volume on which
+it acts, and the nesting of subtractions has constant depth.
+The number of verifier copies is
+$(p-1)\sum_{j<d}p^j=q-1$. Finally take the smallest power
+strictly exceeding $A$, at most $pA$.
+\end{proof}
+
+\paragraph{Sharpness of this conversion.}
+Give a procedure an arbitrary table of $M$ bits $z_w$,
+promised to have either zero or at most $A\le M$ ones.
+Allow a sum of products over hidden labels, each summand using
+at most $l$ table queries, even adaptively, with arbitrary other
+weights independent of the table. Its output on the cube is a
+polynomial of degree at most $l$: unfold adaptive decisions into
+paths and use the factors $z_w,1-z_w$ for the two answers.
+Fix all but $A$ bits to zero. Support now equals
+$1-\prod(1-z_w)$ on that subcube, of multilinear degree $A$
+over every field by uniqueness of multilinear interpolation.
+Thus $l\ge A$. The truncated inclusion-exclusion sum of the
+first $A$ elementary symmetric polynomials attains that query
+count, and for $A=p^d-1$ the theorem attains it with linear
+overhead in $A$ as well. This says nothing about techniques
+which can inspect and change the verifier internally.
+
+\section{An explicit gap}
+Let $1\le t\le 2^h$ and $N=2ht2^h$. Given $t$ lists of $2^h$
+words of length $2h$, let $F$ say that some list contains a
+repeated word. The list and unordered pair of indices are an
+$O(\log N)$-bit witness. Check valid ordered indices, access
+the two words by binary trees of multiplexers and compare.
+Padding the number of lists to a power of two costs a factor
+below two. This gives $O(N)$ gates. Turning the circuit into
+a 3-CNF with a variable per gate and each local truth table
+enforced in both directions adds a unique extension on each
+successful guess. At most eight clauses of width at most three
+suffice per table. Copy trees give bounded occurrence even for
+the raw inputs and witness bits. This is a description of
+linear length in literal occurrences.
+
+\begin{theorem}\label{gap}
+For each fixed prime $p$ there are $c,\sigma>0$ such that
+every Boolean verifier of $F$, with any witness syntax, satisfies
+\[
+      (s+N)\max_x k_x\ \ge\ cN(\log N)^\sigma.
+\]
+More strongly, for every power $q=p^d$, $d\ge1$, with
+$q(s+N)<cN(\log N)^\sigma$, some input has a positive multiple
+of $q$ accepting witnesses.
+\end{theorem}
+\begin{proof}
+The complement $1-F$ is exactly the product of the $t$ list
+distinctness tests. By OpenAI,
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf}{The matrix multiplication exponent is nine fourths},
+Theorem 2.2, $v_p(1-F)>Nh^\sigma$ for large $h$.
+Subtraction from one costs constant overhead as above, and
+$h=\Theta(\log N)$. Apply Theorem~\ref{support}, reducing $c$
+if necessary.
+\end{proof}
+
+Thus unrestricted nondeterministic linear size separates from
+even bounded ambiguity at linear size. This applies to any
+replacement CNF projecting to the same raw relation, with the
+new number of literal occurrences in place of $s$ up to a
+constant factor. It allows new variables and complete changes
+of the defining equations. For a verifier of linear size even
+the number of witness \emph{bits} is $\Omega(\log\log N)$.
+The divisibility conclusion applies separately for each
+prime. It does not produce a common hard input for distinct
+primes.
+
+\begin{corollary}
+Fix $p$. For any linear-size family of verifiers there is
+$a>0$ such that for $q=p^{\lfloor a\log_2 h\rfloor}$
+the positive fibers of size divisible by $q$ occur on at least
+$2^{N-O(N/h^a)}$ different inputs. Every collision-free input
+is within Hamming distance $O(N/h^a)$ of one of these inputs.
+\end{corollary}
+\begin{proof}
+Take $0<a<\min(1,\sigma/3)$, let $H=h-\lceil a\log_2 h\rceil$
+and $t'=\min(t,2^H)$. In each of the first $t'$ lists choose
+$2^H$ active word slots and reserve one prefix of
+$2(h-H)$ bits for them. Fix all other words so that they are
+distinct within each list and avoid its reserved prefix if
+there is one. Leaving the active suffixes free gives exactly
+the smaller collision problem of length
+$N'=2Ht'2^H=\Omega(N/h^{2a})$.
+Since $q(s+N')=O(Nh^a)=o(N'H^\sigma)$, the theorem applies
+to the restricted verifier. Keep the same set of witness
+bits, even when made irrelevant by the restriction.
+
+With active positions and prefixes fixed, each fixed word
+can be chosen in at least $2^{2h-1}$ ways successively.
+The logarithm of the number of fillings is at least
+$(2h-1)(t2^h-t'2^H)=N-O(N/h^a)$, and different fillings
+give different inputs. For the distance assertion start at
+any collision-free input. In each active list choose a least
+frequent prefix of the required length. It occurs at most
+$2^h/2^{2(h-H)}\le 2^H$ times. Include all those positions
+among the active slots, preserving every other word. Apply
+the preceding restriction. At most $2ht'2^H$ bits change.
+\end{proof}
+
+There is also a local statement about every attempted thinning
+of a cover. Suppose a circuit $T(x,w)$ is allowed to select
+a nonempty subfamily of the accepting strings whenever one
+exists. Apply the theorem to $V\land T$. A selector leaving
+at most one must have superlinear size if $V$ is linear.
+The same is true of a circuit returning one accepting address
+on every collision input, even with arbitrary answers elsewhere:
+verifying that address decides $F$. The issue here is exact
+simultaneous correctness. The theorem imposes no comparable
+bound on a random hash isolating some witness with positive
+probability at each input.
+
+\section{Redundant preparations and incomplete proofs}
+In \href{cycle.pdf}{The cost of using one preparation
+consistently}, Lemma 1.1, the graph of the involution $G$
+on $b=3t2^hh$ bits has volume $\Omega(bh^\sigma)$.
+The lemma uses $\F_3$, but its proof by unique address
+tables works over every fixed prime field. Suppose a logical
+state $z$ may have many valid records of length $B$. Every
+state has one or more records. A circuit recognizes validity
+and another answers either $[a=z]$ or $[a=Gz]$ correctly
+on valid records. They may share gates. Require no behavior
+on other records. Make the record a witness for $[a'=Ga]$
+by checking validity and both tests on it. There are exactly
+as many accepting records as names of $a$ on this graph and
+none elsewhere. Thus if $A$ is the largest fiber,
+\[
+                     A(s+b)=\Omega(bh^\sigma)
+\]
+for the joint gate cost $s$, with the stronger divisibility
+conclusion as before. One can include arbitrary auxiliary
+witnesses for validity and the two positive answers if $A$
+counts complete successful transcripts. In particular no
+linearity, decoding algorithm for the names or fixed upper
+bound on $B$ enters this estimate.
+
+Likewise in the three-block game of
+\href{qbf.pdf}{How much of a strategy must a proof compute?},
+Section 3, the first universal bit is forced to be $1-F(x)$.
+One could give only an existential description of the move
+zero, permitting an arbitrary number of certificates and
+leaving move one implicit by default. Linear size is now
+possible for this part, but every such description incurs
+the same divisibility burden. This does not make arbitrary
+quantified proofs into unambiguous verifiers. The separate
+strategy theorem there obtains a deterministic circuit by
+using the reduction order.
+
+\paragraph{Remaining gap.}
+At linear gate cost the displayed verifier has at most
+$t\binom{2^h}{2}$ accepting strings. The lower bound is only
+polylogarithmic. Is a polynomial number forced? More
+generally, can a property with polynomial nondeterministic
+circuits be proved to require superpolynomial unambiguous
+circuits? No such asymptotic class separation follows from
+these results.
+\end{document}

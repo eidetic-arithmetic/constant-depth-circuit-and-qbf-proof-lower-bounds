@@ -1,0 +1,380 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\pr}{\mathbb P}
+\setlength{\emergencystretch}{2em}
+\title{One Boolean answer after a change of representation\\
+\large A quantitative depth bound for arbitrary menus of encodings}
+\author{Jason Gray mathematics programme}
+\date{15 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+An explicit polynomial-time predicate on two $n$-bit inputs needs
+\[\exp(\Omega_D((n\log n/\log\log n)^{1/(D-1)}))\] gates at every
+fixed depth $D\ge3$ with unbounded AND and OR and free input
+negations. The same obstruction survives a menu of exponentially
+many arbitrary encodings of one input, with a different choice for
+each term, even when the other input can choose the entire circuit.
+We give a correlation theorem one layer below this depth, including
+a tradeoff for ambiguous covers. The ingredients are a quantitative
+disjoint sparsification argument, OpenAI's signed restriction lemma,
+and nearly orthogonal products of rows of a trace table.
+\end{abstract}
+
+\section{What must coexist}
+Use two independent $n$-bit strings $x,y$ and a polynomial basis
+of $K=\mathbb F_{2^{n+1}}$. Let $a,b'$ have coordinates $(1,x)$
+and $(1,y)$, and let $r$ be the least power of two at least $n$.
+Use the sign
+\[
+       G(x,y)=(-1)^{\Tr_{K/\mathbb F_2}
+                    ((ab')^3(1+(ab')^2)^{r-1})}.
+\]
+One may use any fixed polynomial-time choice of bases as in
+\href{../intrinsic-methods/boolean.pdf}{What memory must transmit
+between adaptive probes}, Section 1. Thus this is a single language
+in deterministic polynomial time, with odd lengths handled by
+ignoring the last bit. For each fixed $y$ considered alone, one bit
+of preprocessing of $x$ would suffice. How large a common menu of
+representations must be prepared before $y$ is known?
+
+Logarithms are binary. Use unbounded fan-in AND and OR with input
+negations, counting all nonliteral gates. For large $n$ put
+\[
+ b=\left\lfloor\frac{\log n}{10^5\log\log n}\right\rfloor,\qquad
+ A=\left\lfloor 2^{-30}(nb)^{1/(D-1)}\right\rfloor,\qquad
+ 3\le D\le\frac{\log n}{4\log\log n}.
+\]
+An entry in the menu consists of arbitrary fixed functions
+$E:\bits^n\to\bits^{n+A}$ and $M:\bits^n\to[-1,1]$. Neither
+injectivity nor efficient evaluation is required.
+
+\begin{theorem}\label{depth}
+For every menu of at most $2^{n/50000}$ entries, outside a set
+of $y$ of density at most $2^{-n/50000}$ the following holds
+simultaneously for every entry and every Boolean circuit $H$
+of depth at most $D-1$ and size at most $2^A$:
+\[
+       \left|\E_x G(x,y) M(x) H(E(x))\right|\le 2^{-7A}.
+       \tag{1}
+\]
+The circuit and choice of entry may depend arbitrarily on $y$.
+\end{theorem}
+
+\begin{corollary}\label{circuit}
+Exact recognition of the positive sign at depth $D$ needs more
+than $2^A$ gates. Even for most individual $y$, allowing a
+disjunction of $2^A$ pieces of depth $D-1$ each of size $2^A$,
+on separately chosen menu entries with the Boolean masks fixed in those entries,
+cannot recognize the positive sign exactly. The analogous assertion
+holds for the negative sign. Ordinary exact circuits may take both
+inputs in any separate bijective encodings.
+\end{corollary}
+\begin{proof}
+Include the constant-one mask to test balance (or use the
+row-product estimate below). For a good $y$ each sign has density
+at least $1/3$, and each piece contained in one sign has density
+at most $2^{-7A}$. Apply the union bound. Adding an entry to a
+full menu can be avoided by applying the theorem separately to
+the constant test. For ordinary circuits fix $y$, complement if
+the root is AND, and take its children as the pieces. Repeated
+wires can be removed and there are at most $4n$ distinct literals
+in addition to the gates, an immaterial factor since
+$(2^A+4n)2^{-7A}<1/3$. The conclusion also holds after arbitrary
+separate permutations, since the first permutation is a menu entry
+and the second only reindexes the slices.
+\end{proof}
+
+This strengthens the square-root scale at depth three and gives
+a growing factor over $n^{1/(D-1)}$ in the exponent at every
+fixed depth. We use the signed reduction of
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Beyond-the-Square-Root-Exponent-for-Depth-Three-Boolean-Circuits-September-23-2026/main.pdf}{OpenAI, Beyond the Square-Root Exponent for Depth-Three Boolean Circuits},
+Lemma 3.1. That paper proves an $\omega(\sqrt n)$ exponent for a
+polynomial-time language. We use a different language, prove the
+width dependence needed here, and impose a common test against
+arbitrary menus of representations. We make no assertion of
+priority for quantitative variants of the usual sparsification or
+switching lemmas.
+
+\section{Counting branches by the number of removed literals}
+
+\begin{lemma}\label{sparse}
+For integers $b,m\ge1$, every width-$b$ CNF on $m$ bits is a disjoint sum of at most
+$2^{m/16}$ CNF indicators of the same width, each with at most
+$m R^b$ clauses, where $R=(2^{12}(b+1))^8$.
+\end{lemma}
+\begin{proof}
+We use the disjoint branching principle of Impagliazzo--Paturi--Zane
+and Dell et al., as in Section 4 of the cited OpenAI paper.
+Here the thresholds control all extensions of a given literal set.
+Put $r_0=1$, $r_j=\lceil R^j/(16(j+1)^2)\rceil$ for $j\ge1$.
+In an active antichain of clauses, delete tautologies and subsumed
+clauses. Treat a false clause as immediate failure. Side conditions
+are kept separately as unit literals and do not participate in
+simplification.
+
+For a nonempty core $S$ strictly smaller than $i$, branch when
+at least $r_{i-|S|}$ active clauses of size $i$ contain $S$.
+Choose smallest $i$, then largest $|S|$, deterministically breaking
+ties. Write $j=i-|S|$ and choose $r_j$ of the extensions.
+On branch zero insert $S$ as a clause. On branch one require
+all its literals false in the side condition and insert as clauses
+all $r_j$ differences from $S$. Restore the antichain. This is a
+disjoint partition: when the core is false every chosen difference
+must hold, and all preexisting constraints remain in force.
+The inserted clauses are distinct, new and survive that insertion
+because each is a strict subset of a preexisting clause.
+The differences need not be disjoint. For every nonempty
+$U$ of size $v\le j$ at most $r_{j-v}$ of them contain $U$,
+by largest core first, or distinctness for $v=j$.
+
+Count only clauses added during branching. At every time, for
+each nonempty $U$ of size $v\le u$, at most $2r_{u-v}$ active
+added clauses of size $u$ contain $U$. Indeed before any insertion
+of size $u$ the chosen size $i$ was larger than $u$, so the old
+count is bounded by $r_{u-v}$ by smallest size first. Each batch
+adds at most the same number.
+
+Give an added clause of size $u$ mass $R^{-u}$. When it is
+inserted, the total previously added mass it can subsume is at
+most its own mass times
+\[
+           2\sum_{j=1}^b r_j R^{-j}<1/2.
+\]
+The total living added mass is at most
+$4m\sum_{u\ge1}r_{u-1}R^{-u}\le 6m/R$ by the singleton counts.
+Thus the cumulative inserted mass along any path is at most
+$12m/R$. In particular the path has length at most $12mR^{b-1}$,
+and since a branch one adds mass at least $1/(16(b+1)^2)$, at most
+$192m(b+1)^2/R$ decisions are ones. Pad the decision strings with
+zeros to the length bound, rounding down. Distinct leaves give
+distinct strings. The standard binomial sum bound gives logarithm
+at most
+\[
+ \frac{192m(b+1)^2}{R}\log(eR^b)\le m/16 .
+\]
+Here one may enlarge the real bound on the number of ones up to
+the displayed value by monotonicity of $x\log(eL/x)$ for $x\le L$
+with $L=12mR^{b-1}$. At a leaf the number of active size-$u$
+clauses, including originals, is at most $2m r_{u-1}$ by the
+singleton condition. Deduplicated side literals add at most $2m$
+clauses, giving the asserted size.
+\end{proof}
+
+\section{A common estimate against narrow tests}
+For distinct $x_1,\ldots,x_s$, $1\le s\le r$, the absolute
+mean over $y$ of $\prod_i G(x_i,y)$ is at most
+$\mu=4r2^{-(n+1)/2}$. This is the estimate in the earlier trace
+paper. Indeed the coefficients of powers $2j+3$ of $b'$ in the
+summed phase are $\sum_i a_i^3(a_i^2)^j$, $0\le j<r$, by the
+binary expansion of $r-1$. The first $s$ do not all vanish by
+Vandermonde. Apply the additive-character Weil bound on the field
+with and without the linear term specifying the affine hyperplane.
+In particular for any list of $2^m$ distinct rows with weights
+$|v_x|\le1$, and $2t\le r$,
+\[
+  \E_y\left|2^{-m}\sum_x v_x G(x,y)\right|^{2t}
+        \le (2t)^t 2^{-mt}+\mu .                        \tag{2}
+\]
+Expand the power, pairing all indices in the even multiplicity
+terms. The same argument works with zeros filling unused slots.
+
+Let $N=n+A$ and take a partial injection from positions
+$z\in\bits^N$ to rows $x$. Put $g_y(z)=v_xG(x,y)$ there and zero
+elsewhere, with the positions and weights fixed before $y$.
+On any particular subcube of dimension
+$1024A\le m\le4096A$, the following holds except for a fraction
+at most $2^{-n/1000}$ of $y$:
+\[
+          \max_{J\text{ a width-}b\text{ CNF}}
+                       |\E g_y J|\le 2^{-m/8}.              \tag{3}
+\]
+Here expectations are uniform on that subcube. Indeed take
+$t=\lfloor n/(100m)\rfloor$ in (2) and absorb the indicator of
+each sparse CNF into the weights. Since $m\gg\log n$ and
+$m=O(\sqrt{n\log n})$, the probability of exceeding $2^{-m/4}$
+is at most $2^{-n/300}$ for large $n$. In this range the logarithm
+of the number of sparse tests is
+$O(m R^b b\log(2m+1))=o(n)$ since $R^b\le n^{1/100}$.
+Apply the union bound and Lemma~\ref{sparse}. This proves (3)
+simultaneously for arbitrary numbers of clauses.
+
+\section{Changing the depth}
+First suppose $H$ is on the $N$ position bits. We claim that
+for the fixed partial injection above, except on a fraction
+$2^{-n/3000}$ of $y$, every permitted $H$ satisfies
+\[
+                         |\E_z g_y(z) H(z)|\le 2^{-60A}.
+                                                          \tag{4}
+\]
+Layer the circuit by flattening adjacent like gates and padding
+with unary gates. Unrolling into a formula is unnecessary. Gates
+at a given depth from the root have prescribed type in an alternating
+layering. One can copy a gate for each layer at which it occurs.
+Equivalently one can unroll first and identify occurrences with
+the same original gate and depth after flattening. This leaves at
+most $2^{2A}$ gates for large $n$. At the bottom truncate clauses
+or terms to width $w=256A$ by replacing any wider clause by true
+or wider term by false, after removing duplicates or contradictions.
+This costs error at most $2^{2A-w}$ on uniform inputs, also for
+correlation with any bounded weight.
+
+Make $D-3$ successive independent restrictions, each retaining
+a bit with probability $p_0=1/(4096w)$ and otherwise fixing it
+uniformly. At each step apply the classical switching lemma
+(H\aa stad, \emph{Almost optimal lower bounds for small depth
+circuits}, 1986) to each bottom two-layer CNF or DNF of width
+at most $w$. The probability of failure to obtain a decision tree
+of depth at most $w$ for one such function is at most
+$(10p_0 w)^w$. Express each successful tree in the opposite form
+with bottom width at most $w$, merging its top gate with the layer
+above. There are still at most $2^{2A}$ functions at the next
+step to switch, since these roots come from the original higher
+layers. No bound on the number of new bottom clauses is required.
+By conditioning successively the total failure probability is at
+most $D2^{2A}(10/4096)^w$. This leaves a CNF or DNF of width
+at most $w$. Take the initial orientation to give a CNF at this
+stage, complementing the original circuit if necessary. Complement
+costs one additional constant-test correlation, which can also be
+bounded by (3) averaged over the final subcube.
+
+Now use a final independent random restriction with retention $p$
+chosen so that
+\[
+           N p_0^{D-3}p=2048 A .
+\]
+We have $p\le b/(64w)\le1/2$: substitution reduces the first
+inequality to $2048\cdot64\cdot256\,(4096\cdot256)^{D-3}
+ A^{D-1}\le Nb$, which holds by the definition of $A$.
+By the cited OpenAI Lemma 3.1, for every fixed surviving CNF
+the restricted correlation with \emph{any} bounded function is
+at most its maximum absolute width-$b$ CNF correlation times
+a nonnegative mass of conditional expectation at most two.
+Indeed the required sum is at most
+\[
+ \sum_{j>b}\binom wj(2p/(1-p))^j
+       \le\sum_{j>b}(e b/(16j))^j<1/2 .
+\]
+This is where control independent of bottom clause count enters.
+
+The composite restriction leaves a binomial number of bits with
+mean $2048 A$. The probability of falling outside the indicated
+range in (3) is at most $2e^{-2048A/8}$ by Chernoff bounds.
+For the remaining restrictions the fraction failing (3), averaged
+over $y$, is at most $2^{-n/1000}$. Hence except for a fraction
+$2^{-n/3000}$ of $y$ the latter failure probability is at most
+$2^{-n/2000}$ by Markov. The exceptional set depends only on the
+weighted row placement. For any other $y$, choose the entire
+circuit freely. Charge all failures at cost one each, and on
+the good restrictions use $2^{-128A}$ times the signed mass.
+Its expectation is at most two even after discarding bad outcomes
+since the mass is nonnegative. The uniform correlation equals the
+mean restricted correlation. Summing these estimates, including
+the possible complement term, proves (4). In particular there was
+no union bound over circuits and no need to assume independence
+between switch success and (3).
+
+\section{Even a lossy encoding is allowed}
+For a given menu entry decompose its fibers into those of size
+at most $2^{24A}$ and larger fibers. For the small fibers, place
+the $j$th row of each in position $E(x)$ on a separate copy of
+the $N$-cube, with weight $M(x)$. These are at most $2^{24A}$
+partial injections. Apply (4) and sum, paying also the factor
+$2^{N-n}=2^A$ for normalization. The resulting bound is $2^{-35A}$.
+
+For each large fiber $B$, its weighted average sign has absolute
+value at most $2^{-9A}$ except for a fraction $2^{-n/1500}$ of
+$y$. Indeed (2) works with $|B|$ in place of $2^m$ by the same
+pairing argument. Use $t=\lfloor n/(2400 A)\rfloor$ and Markov,
+so the two error terms are bounded by
+$(2t)^t 2^{-6At}$ and $2^{18At}\mu$. Average the exceptional
+fractions over fibers with weights $|B|2^{-n}$. Except on a
+fraction $2^{-n/3000}$ of $y$, the total exceptional input mass
+is at most $2^{-n/3000}$. Since $H$ is constant on each fiber,
+these estimates handle all large fibers simultaneously. Finally
+take a union bound over small-fiber copies and menu entries.
+Since $A=o(n)$ this proves Theorem~\ref{depth}.
+
+\section{A consequence for the overlap of certificates}
+Use one entry per piece as above. Let $H_1,\ldots,H_s$ be depth
+$D-1$ indicators of size at most $2^A$, each with the Boolean mask in its entry.
+Suppose they try to predict the positive sign by their union $U$.
+Let $J=\sum_i H_i$ include the masks, $P$ be the positive set
+and let $e_+=\Pr(P\setminus U)$, $e_-=\Pr(U\setminus P)$.
+For every good $y$,
+\[
+       \E[J\,1_{U\setminus P}]
+           \ge \Pr(P)-e_+-s2^{-7A}.                      \tag{5}
+\]
+Indeed sum (1) and use $J\ge1$ on $P\cap U$. In particular
+if $e_->0$, the average multiplicity of certification on false
+positives must be at least the right side divided by $e_-$.
+If the pieces are pairwise disjoint the total error is at least
+$\Pr(P)-s2^{-7A}$.
+
+There is a stronger statement if at most $B$ pieces ever fire,
+and all pieces use the same encoding with no auxiliary masks.
+Allow either root type. Assume $s$ and the individual sizes
+are at most $2^{A/2}$, and the common encoding has the all-ones
+mask in the menu. For $B\ge2$ and any integer $d\ge1$,
+\[
+ |\E_x G U|\le 2e^{-2d/\sqrt B}+
+               (1+(12(s+1))^d)2^{-7A}.                   \tag{6}
+\]
+Indeed take the Chebyshev polynomial $T_d$ of the first kind.
+Approximate $U$ by
+\[
+ 1-\frac{T_d((B+1-2J)/(B-1))}{T_d((B+1)/(B-1))}.
+\]
+This vanishes at zero. On $[1,B]$ its error from one is at most
+$2e^{-2d/\sqrt B}$ since
+$\operatorname{arcosh}((B+1)/(B-1))=
+\ln((\sqrt B+1)/(\sqrt B-1))\ge 2/\sqrt B$.
+Replace every OR-rooted indicator by one minus its AND-rooted
+complement. In the resulting variables the affine argument has
+coefficient norm at most $3+4s$ in $\ell_1$. The Chebyshev
+recurrence bounds the numerator norm by $(12(s+1))^d$.
+Idempotence reduces all monomials to products of distinct
+indicators. Merge their AND roots, or use the constant test for
+the empty product. Each has size at most $2^A$ and the required
+depth. Now (1) proves (6). Taking $d=\lfloor A/\log(12(s+1))\rfloor$
+rules out constant advantage whenever $\sqrt B\log(s+1)=o(A)$.
+For unrestricted ambiguity (5) permits many certificates to
+concentrate on the same incorrect inputs.
+
+\section{Feedback before the final computation}
+Consider the following communication problem on uniform independent
+$x,y$. Before the final computation Alice and Bob may communicate
+at most $A$ bits interactively with unrestricted local computation.
+Then Bob, knowing $y$ and the transcript, specifies an arbitrary
+permitted depth-$(D-1)$ Boolean circuit and one of at most
+$2^{n/100000}$ predetermined encodings of $x$. This description
+is free. Bob receives the circuit's bit and predicts $G$ by
+any function of that bit and his view. Even with shared and
+private randomness the advantage over guessing is $O(2^{-6A})$.
+
+Indeed fix all coins. For each transcript $t$ its rectangle has
+Alice side $X_t$. Multiply every encoding by the choice of
+mask $1_{X_t}$ in the menu, meaning that we list the pair of
+the encoding and this mask. There are at most $2^A$ leaves,
+so the menu fits. For a good $y$ sum over consistent leaves.
+Each sign prediction is a constant of magnitude at most one
+plus a multiple of the circuit bit of magnitude at most two,
+so each masked contribution costs at most $3\cdot 2^{-7A}$
+by (1). The exceptional fraction is negligible. Average over
+the coins. In particular even a small interactive computation
+can be absorbed into the same obstruction. The terminal
+restriction is essential since otherwise Bob could send $y$
+in the free description and have Alice compute the answer directly.
+The results leave unrestricted Boolean circuit size open.
+\end{document}
